@@ -128,7 +128,12 @@ Result & $\hat{y}_{T+h}$ forecast per future date \eqref{eq:m1forecast}; backtes
 P(D_H > y^{*}) = \frac{p_L}{p_H},
 \label{eq:m2rule}
 \end{equation}
-where $D_H \sim N(\mu, \sigma^2)$ is the transient demand, so $y^{*} = \mu + \sigma\,\Phi^{-1}(1 - p_L/p_H)$. The expected revenue of accepting (group revenue plus the expected transient revenue on the remaining rooms, $p_H \cdot \mathrm{E}[\min(D_H, C-G)]$, evaluated through the normal-loss function) is compared with the expected revenue of rejecting. \emph{Output:} the accept/reject recommendation, the expected-revenue difference, and the breakeven group rate. The rule is the original closed form of revenue management~\cite{littlewood2005}; its key assumption --- discounted demand arrives before full-fare demand --- is checkable in the data (group bookings have systematically longer lead times than transient bookings), and contemporary guidance frames the same decision as dynamic group pricing~\cite{amadeus2023}.
+where $D_H \sim N(\mu, \sigma^2)$ is the transient demand, so $y^{*} = \mu + \sigma\,\Phi^{-1}(1 - p_L/p_H)$. For a fixed-size, take-it-or-leave-it group, however, the operating rule is the \emph{exact expected-revenue comparison}: the expected revenue of accepting (group revenue plus the expected transient revenue on the remaining rooms, $p_H \cdot \mathrm{E}[\min(D_H, C-G)]$, evaluated through the normal-loss function) minus the expected revenue of rejecting, over the $n$ nights of the stay,
+\begin{equation}
+\Delta = n \cdot \bigl[\,p_L\,G + p_H\,\mathrm{E}[\min(D_H, C-G)] - p_H\,\mathrm{E}[\min(D_H, C)]\,\bigr],
+\label{eq:m2delta}
+\end{equation}
+and the group is accepted iff $\Delta \ge 0$. The protection level $y^{*}$ prices the \emph{marginal} room while $\Delta$ prices the block as a whole, so the two can disagree for large blocks --- with a fixed group the block criterion decides, and $y^{*}$ is retained as class-level context (the threshold a marginal, room-by-room sale would use). \emph{Output:} the accept/reject recommendation, the expected-revenue difference, and the breakeven group rate $p_L^{*}$ (the rate at which $\Delta = 0$, consistent with the verdict). The rule is the original closed form of revenue management~\cite{littlewood2005}; its key assumption --- discounted demand arrives before full-fare demand --- is checkable in the data (group bookings have systematically longer lead times than transient bookings), and contemporary guidance frames the same decision as dynamic group pricing~\cite{amadeus2023}.
 
 \begin{table}[H]
 \centering
@@ -138,7 +143,7 @@ where $D_H \sim N(\mu, \sigma^2)$ is the transient demand, so $y^{*} = \mu + \si
 \toprule
 \textbf{Role} & \textbf{Symbol and definition} & \textbf{Node} \\
 \midrule
-Decision & $y$: protection level (equivalently, accept/reject the group via $G \le C - y^{*}$) & decision \\
+Decision & accept/reject the fixed-size group via the expected-revenue comparison $\Delta \ge 0$ \eqref{eq:m2delta} ($y^{*}$ retained as class-level context) & decision \\
 Uncontrollable (random) & $D_H \sim N(\mu, \sigma^2)$: transient demand; $\hat{y}$: M1's forecast (the source of $\mu$, $\sigma$), observed before the decision & chance \\
 Uncontrollable (parameter) & $p_L, p_H$: group and transient rates; $C$: capacity; $G, n$: group size and nights (the offer) & --- (functions) \\
 Intermediate & $X = \min(D_H, y)$: transient rooms sold; $\mathrm{E}[X]$ via the normal-loss function & chance \\
@@ -151,7 +156,7 @@ Result & $\Delta$: expected-revenue difference (accept vs.\ reject); accept/reje
 \centering
 \begin{tikzpicture}
 \node[idchance] (fc) at (0,1.15) {forecast $\hat{y}$\\ (from M1)};
-\node[iddec] (y) at (0,0) {protection\\ level $y$};
+\node[iddec] (y) at (0,0) {accept / reject\\ the group};
 \node[idchance] (d) at (0,-1.15) {transient demand\\ $D_H \sim N(\mu,\sigma^2)$};
 \node[idchance] (x) at (3.5,0) {transient sales\\ $X=\min(D_H,y)$};
 \node[idval] (v) at (6.7,0) {expected revenue\\ difference $\Delta$};
@@ -162,7 +167,7 @@ Result & $\Delta$: expected-revenue difference (accept vs.\ reject); accept/reje
 \draw[idar] (x) -- (v);
 \draw[idar] (y) to[bend left=16] (v);
 \end{tikzpicture}
-\caption{M2 influence diagram. The forecast enters twice, with exactly the two arc semantics Shachter distinguishes: \emph{informationally} into the decision (dashed --- its value is known when the protection level is set) and \emph{conditionally} into the demand distribution (solid --- $D_H$ is parameterised by it). Parameters ($p_L, p_H, C, G, n$) belong to the node functions and are declared in Table~\ref{tab:m2vars}.}
+\caption{M2 influence diagram. The forecast enters twice, with exactly the two arc semantics Shachter distinguishes: \emph{informationally} into the decision (dashed --- its value is known when the accept/reject decision is made) and \emph{conditionally} into the demand distribution (solid --- $D_H$ is parameterised by it). Parameters ($p_L, p_H, C, G, n$) belong to the node functions and are declared in Table~\ref{tab:m2vars}.}
 \label{fig:id-m2}
 \end{figure}
 
