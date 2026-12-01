@@ -71,7 +71,7 @@ M5 Pricing & What rate do we need to reach the RevPAR target? & Static & Uncerta
 \end{table}
 
 The structure follows the reference architecture of commercial revenue management systems, which execute explicit price optimisation, overbooking, and allocation in sequence, fed by demand forecasting~\cite{pimentel2019}: M1 supplies the forecasts, while M5, M4, and M2--M3 correspond to the pricing, overbooking, and allocation modules.
-The suite also covers six of the seven functions that constitute ``\emph{all the functionality of a real-world revenue management system}'' in the simulation of Pimentel et al.~\cite{pimentel2019}; the exception---estimating true demand from censored demand---is handled as a documented limitation (Section~3.2).
+The suite also covers six of the seven functions that constitute ``\emph{all the functionality of a real-world revenue management system}'' in the simulation of Pimentel et al.~\cite{pimentel2019}; the exception---estimating true demand from censored demand---is handled as a documented limitation (Section~3.2). One of the six is covered in assumption-based form only: the pricing function optimises against a user-set price elasticity rather than one estimated from demand curves, which is why M5 is classed under uncertainty (Section~3.3).
 
 \subsubsection{The five models}
 
