@@ -5,22 +5,24 @@ The proposed system follows the classical four-component DSS architecture of Tur
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=0.85, every node/.style={transform shape},
-  sysbox/.append style={minimum width=2.95cm, minimum height=1.15cm}]
+\begin{tikzpicture}[scale=0.75, every node/.style={transform shape},
+  sysbox/.append style={minimum width=2.6cm, minimum height=1.15cm}]
   \node[sysbox] (src)  {Source data\\ \scriptsize (Antonio et al.)};
-  \node[sysbox] (etl)  [right=0.7cm of src] {ETL pipeline\\ \scriptsize clean $\cdot$ conform $\cdot$ load};
-  \node[sysbox] (dw)   [right=0.7cm of etl] {Data warehouse\\ \scriptsize DuckDB star schema};
-  \node[sysbox] (ui)   [right=0.7cm of dw] {User interface\\ \scriptsize Streamlit};
-  \node[sysbox] (user) [right=0.7cm of ui] {Revenue\\ manager};
+  \node[sysbox] (etl)  [right=0.6cm of src] {ETL pipeline\\ \scriptsize clean $\cdot$ conform $\cdot$ load};
+  \node[sysbox] (dw)   [right=0.6cm of etl] {Data warehouse\\ \scriptsize DuckDB star schema};
+  \node[sysbox] (api)  [right=0.6cm of dw] {API service\\ \scriptsize FastAPI (REST)};
+  \node[sysbox] (ui)   [right=0.6cm of api] {Web application\\ \scriptsize Next.js, six screens};
+  \node[sysbox] (user) [right=0.6cm of ui] {Revenue\\ manager};
   \node[sysbox] (mb)   [below=1.05cm of dw] {Model base M1--M5\\ \scriptsize \texttt{model\_catalog}};
   \node[sysbox] (run)  [below=1.05cm of ui] {\texttt{fact\_scenario\_run}\\ \scriptsize run history};
 
   \draw[arrow] (src) -- (etl);
   \draw[arrow] (etl) -- (dw);
-  \draw[arrow] (dw) -- node[label, above]{KPIs} (ui);
+  \draw[arrow] (dw) -- node[label, above]{KPIs} (api);
+  \draw[arrow] (api) -- node[label, above]{REST} (ui);
   \draw[arrow] (ui) -- node[label, above]{what-if} (user);
   \draw[arrow] (dw) -- node[label, right]{queries} (mb);
-  \draw[arrow] (mb) -- node[label, above]{results} (ui);
+  \draw[arrow] (mb) -- node[label, above]{results} (api);
   \draw[arrow] (mb) -- node[label, above]{log} (run);
   \draw[dasharrow] (run) -- node[label, right]{read back} (ui);
 \end{tikzpicture}
@@ -35,7 +37,7 @@ The foundation is a Kimball-style data warehouse built with DuckDB from the book
 The model base contains the five quantitative models of Section~3.3: demand forecasting (M1), the Littlewood group decision rule (M2), linear-programming allocation (M3), overbooking (M4), and pricing goal seeking (M5). Turban et al. characterise the model management software as a module with capabilities analogous to those of a DBMS, but applied to models rather than to data~\cite{turban2011}. We take this analogy literally and implement the model base itself as \emph{database tables}: a \texttt{model\_catalog} that stores each model's metadata (purpose, variable roles, assumptions, limitations) and a \texttt{fact\_scenario\_run} table that records every execution. This design is the subject of Section~3.4.
 
 \paragraph{User interface subsystem.}
-The revenue manager interacts with the system through a Streamlit web application with four screens: a KPI dashboard (ADR, occupancy, and RevPAR by hotel, period, and segment), a forecasting screen, an optimisation and what-if screen that exposes the parameters of all five models as interactive controls, and a scenario-comparison screen that reads previous runs back from the warehouse. The interface supports the three analysis modes that Turban et al. identify as core DSS capabilities~\cite{turban2011}: \emph{what-if analysis} (change a parameter, observe the projected KPIs), \emph{sensitivity analysis} (tornado charts showing which parameter the decision is most exposed to), and \emph{goal seeking} (invert the pricing model to find the rate that achieves a target RevPAR).
+The revenue manager interacts with the system through a web application with six screens: a KPI dashboard (RevPAR, ADR, occupancy, and the cancellation rate, with year-over-year deltas and fixed analytic panels), a forecasting screen, a what-if screen with four tabs (group decision, allocation, overbooking, pricing), a run-history screen that reads previous runs back from the warehouse, an OLAP explorer that applies roll-up, drill-down, slice, and dice directly to the star schema, and a model-catalog screen that displays the directory rows of Section~3.4. The application is a Next.js frontend talking to a FastAPI REST service that wraps the \texttt{run\_model()} registry over a typed API contract. The interface supports the three analysis modes that Turban et al. identify as core DSS capabilities~\cite{turban2011}: \emph{what-if analysis} (change a parameter, observe the projected KPIs), \emph{sensitivity analysis} (tornado charts showing which parameter the decision is most exposed to), and \emph{goal seeking} (invert the pricing model to find the rate that achieves a target RevPAR).
 
 \paragraph{Knowledge-based subsystem.}
 Rather than a full expert system, the knowledge component is deliberately lightweight: the domain knowledge that would otherwise be scattered across code comments is recorded as structured, queryable metadata. This includes the season definition (peak, shoulder, low), the classification of market segments into group versus transient business, the documented assumptions of every model (walk cost, price elasticity), and the capacity-estimation rule described in Section~3.2. Encoding these as data rather than code means every assumption is visible to the decision maker in the interface, and every result can be traced back to the assumptions that produced it.
