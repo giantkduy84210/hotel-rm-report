@@ -180,7 +180,7 @@ y_{d,t} + \sum_{g \ni (d,t)} u_{g}\, z_g \le K_{d,t}, \quad
 0 \le y_{d,t} \le \hat{D}_{d,t},
 \label{eq:m3lp}
 \end{equation}
-solved with PuLP. \emph{Output:} the optimal revenue, the accepted set of groups, and the dual value of each capacity constraint --- the \emph{bid price}: ``\emph{the sum of dual variables across the proposed stayover nights}'', with the operating rule that ``\emph{a reservation request is accepted only if total room revenue exceeds the bid price}''~\cite{pimentel2019}. Because it takes point forecasts as given, the randomness of demand is handled upstream by M1 and M2 --- hence its certainty classification. Table~\ref{tab:lpcomponents} maps the six LP components of the course onto this program.
+solved with PuLP. \emph{Output:} the optimal revenue, the accepted set of groups, and the dual value of each capacity constraint --- the \emph{bid price}: ``\emph{the sum of the capacity constraint dual variable values across all intended stayover nights}'', with the operating rule that ``\emph{a reservation is accepted only if the revenue to be obtained from the customer exceeds the bid price}''~\cite{pimentel2019}. Because it takes point forecasts as given, the randomness of demand is handled upstream by M1 and M2 --- hence its certainty classification. Table~\ref{tab:lpcomponents} maps the six LP components of the course onto this program.
 
 \begin{table}[H]
 \centering
@@ -334,7 +334,7 @@ The models compose exactly as the theory describes model integration --- ``\emph
 \node[mnode] (m5) at (7.2,0) {M5 Pricing\\ required ADR};
 \node[mnode] (m3) at (1.8,-2.2) {M3 Allocation LP\\ accepted set, bid prices};
 \node[mnode] (m4) at (5.4,-2.2) {M4 Overbooking\\ booking limit $B^{*}$};
-\node[uinode] (ui) at (10.2,-1.1) {Revenue manager\\ (Streamlit UI)};
+\node[uinode] (ui) at (10.2,-1.1) {Revenue manager\\ (web UI)};
 \draw[fl] (dw.south -| m1) -- node[flb, right=1pt] {rooms-sold series; calendar} (m1);
 \draw[fl] (dw.south -| m2) -- node[flb, right=1pt] {rate card; capacity $C$} (m2);
 \draw[fl] (dw.south -| m5) -- node[flb, right=1pt] {seasonal $\mathrm{occ}_0$, $\mathrm{ADR}_0$} (m5);
