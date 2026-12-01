@@ -1,26 +1,115 @@
-# Demo Video Script (20-30 minutes)
+# Demo Video Script (25 minutes, timed)
 
-## Phase 1: Intelligence (5 min)
-1. Open the Dashboard → next week's forecast occupancy is 55% vs 75% in previous years
-2. Drill down: season → month → week, slice by H1/H2
-3. Dice: transient guests only + high season → ADR is running low
+Six screens, in the order a revenue manager would use them on a Monday
+morning. Every number below is from the executed, logged runs --- the same
+registry the tests pin. Measured model run times on the reference laptop:
+M1 ~280 ms, M2 ~219 ms, M4 ~224 ms, M5 ~172 ms, M3 ~1.3 s. Click, wait a
+beat, then talk through the result while it lands.
 
-## Phase 2: Design (8 min)
-1. Open the What-if tab
-2. Drag the segment-A price slider from $120 up to $132
-3. M1 reruns → transient demand forecast drops → M2 re-solves → RevPAR changes
-4. Try option 2: enter a 40-room group at $80 → M2 recommends 30 rooms
+## Screen 1: Dashboard --- Intelligence (4 min)
 
-## Phase 3: Choice (5 min)
-1. Side-by-side scenario comparison table
-2. Goal-seeking: "what segment-A price is needed to reach RevPAR $85?"
-3. Pick an option + note the reason
+1. Open the Dashboard (H1 resort selected). Read the four KPI cards out
+   loud: RevPAR EUR 77.71, ADR EUR 96.60, occupancy 80.5%, cancellation
+   rate 30.7% --- each with its vs-prior-year delta (ADR +13.0%,
+   occupancy +8.6%).
+2. Point at the period chip: every figure on this page is computed over the
+   same canonical 26-month window (Jul 2015 -- Aug 2017) --- the report,
+   the app, and the tests share one window, so they can never disagree.
+3. Walk the analytic panels left to right: monthly revenue/ADR (the summer
+   peaks), revenue by segment (Online TA 43%, Offline TA/TO 27%, Direct
+   21%), the seasonal scorecard (High 94.4% occupancy vs Low 55.8%),
+   weekday occupancy, group-vs-transient share, and booking lead times
+   (groups book ~162 days out vs 12 for Direct --- the assumption M2
+   stands on).
+4. End on the "Decide next" cards: this is the intelligence phase feeding
+   the decision screens that follow.
 
-## Phase 4: Implementation (5 min)
-1. Open the Tracking tab → compare actual vs plan
-2. Back to the Dashboard → the loop closes
+## Screen 2: Forecast --- Design (4 min)
 
-## Model Catalog (5 min)
-1. Open the Model Catalog tab
-2. Show the registry: M1, M2, M3 + metadata + versions
-3. Point out the 6 MBMS capabilities as they appear in the app
+1. Open Forecast. Defaults: H1, 28-day horizon, method "Recommended
+   (backtest winner)". Click Run --- ~280 ms.
+2. Read the headline: 4,827 room-nights forecast for the next four weeks;
+   the chart shows the actual nights leading into the forecast window.
+3. Show the rolling-backtest table: Holt--Winters wins at H1 (MAE 17.68),
+   and say why the app's "auto" reads the winner from the stored backtest
+   instead of assuming the fancier method. Flip the method selector to
+   "Seasonal naive" and re-run to show the comparison the manager can
+   make on their own data.
+
+## Screen 3: What-if --- Choice (9 min, four tabs)
+
+**M2 group decision (3 min).**
+1. Open the What-if screen, Group decision tab. Defaults are the demo
+   scenario: 25 rooms, 3 nights, arrival 15 Aug 2016, EUR 100.
+2. Note the live benchmark context next to the rate input: "Your normal
+   rate: EUR 146" (the season rate) --- the manager never types blind.
+3. Click Run (~219 ms): verdict ACCEPT, expected gain +EUR 521 over
+   keeping the rooms for individuals, breakeven EUR 93.05, protection
+   level y* = 171.4 as context. Explain in one sentence why y* alone
+   would have hesitated (only 15.6 unprotected rooms) while the exact
+   expected-revenue comparison accepts the block as a whole.
+4. Type EUR 80 (below breakeven) and re-run: REJECT, delta EUR -979 ---
+   the same tool shows the boundary, not just the verdict.
+
+**M4 overbooking (2 min).**
+1. Overbooking tab, season High, cut-off 7 days, walk cost 1.5x ADR.
+   Click Run (~224 ms): booking limit B* = 192 against capacity 187 ---
+   accept 5 more bookings than rooms, because a few percent of
+   on-the-books bookings cancel after the cut-off (show-up runs 91-97% by
+   hotel and season).
+2. Mention the replay evidence behind the number: +2.7% revenue at H1
+   with zero walked guests over 427 nights.
+
+**M5 pricing (2 min).**
+1. Pricing tab, Low season, elasticity -0.8, target +20% RevPAR. Click
+   Run (~172 ms): required ADR EUR 140.66 (+148.8%).
+2. Show the tornado: with milder elasticity (-0.64) it drops to EUR 93.80;
+   with more elastic demand (-0.96) there is no finite solution --- the
+   honest treatment of the assumption the model cannot estimate.
+
+**M3 allocation (2 min).**
+1. Allocation tab: the Jan 9--15, 2017 preset week with four competing
+   offers. Click Run (~1.3 s --- the only LP solve in the demo; say so).
+2. Read the result: 2 of 4 offers accepted, optimal revenue EUR 83,368,
+   and the bid prices per night and room type --- the opportunity cost
+   the rejected offers' rates sit below.
+
+## Screen 4: Run history --- Implementation review (3 min)
+
+1. Open Run history. Every run from the demo so far is in the log ---
+   filter by model, show parameters and headline KPI per row.
+2. Select the M2 ACCEPT run and the M2 EUR-80 REJECT run: side-by-side
+   comparison of their parameters and headline KPIs --- the audit trail
+   that closes Simon's loop. (Select any two runs of the same model for
+   the comparison view.)
+
+## Screen 5: Model catalog (2 min)
+
+1. Open the Models screen: the registry's directory as cards --- one per
+   model: identifier, purpose (the business question), classification,
+   method, version, assumptions, and limitations.
+2. Read M2's card end to end: its purpose ("A group offers rooms at a
+   discount -- accept or reject?"), its assumptions (discounted demand
+   arrives first; D_H normal), and its limitation (two-class,
+   single-property). This is the MBMS directory's display duty, met by
+   the interface itself --- the same rows the registry validates
+   against.
+
+## Screen 6: OLAP explorer (3 min)
+
+1. Open the OLAP explorer. Four tabs, four classical operations on the
+   same star schema: Roll-up (month -> quarter -> year, switch the
+   measure revenue / room-nights / ADR), Drill-down (a month decomposed
+   by market segment), Slice (one segment across months --- pick
+   "Groups" and show its share of property room-nights), Dice (hotel x
+   season x year with the room-type x month cross-tab).
+2. Close the loop: the same warehouse the dashboard reads, queried the
+   OLAP way --- analysis, not just reporting.
+
+## Close (1 min)
+
+Six screens, five models, one registry: every number the manager just saw
+was produced by the same validated pipeline the tests pin (69 tests,
+golden numbers), logged with its full parameters, and traceable to the
+assumptions on the catalog cards. The DSS supports the decision; it does
+not make it.
