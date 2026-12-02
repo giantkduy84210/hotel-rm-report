@@ -10,17 +10,16 @@ beat, then talk through the result while it lands.
 
 1. Open the Dashboard (H1 resort selected). Read the four KPI cards out
    loud: RevPAR EUR 77.71, ADR EUR 96.60, occupancy 80.5%, cancellation
-   rate 30.7% --- each with its vs-prior-year delta (ADR +13.0%,
-   occupancy +8.6%).
+   rate 30.7% --- no year-on-year deltas are shown; the cards are window totals.
 2. Point at the period chip: every figure on this page is computed over the
    same canonical 26-month window (Jul 2015 -- Aug 2017) --- the report,
    the app, and the tests share one window, so they can never disagree.
 3. Walk the analytic panels left to right: monthly revenue/ADR (the summer
    peaks), revenue by segment (Online TA 43%, Offline TA/TO 27%, Direct
    21%), the twelve-month scorecard (August 96.5% occupancy vs January
-   45.1%), weekday occupancy, group-vs-transient share by month, and
-   booking lead times (groups book ~162 days out vs 12 for Direct --- the
-   assumption M2 stands on).
+   45.1%), weekday occupancy, group-vs-non-group revenue share by month, and
+   booking lead times (H1 groups book ~162 days out vs 12 for Direct;
+   the ordering is a proxy, not universal: H2 kept Groups 79 < Offline TA 86).
 4. End on the "Decide next" cards: this is the intelligence phase feeding
    the decision screens that follow.
 
@@ -43,10 +42,10 @@ beat, then talk through the result while it lands.
    scenario: 25 rooms, 3 nights, arrival 15 Aug 2016, EUR 100.
 2. Note the live benchmark context next to the rate input: "Your normal
    rate: EUR 177" (the August rate) --- the manager never types blind.
-3. Click Run (~219 ms): verdict REJECT, expected loss EUR 1,016 against
-   keeping the rooms for individuals, breakeven EUR 113.55, protection
+3. Click Run (~219 ms): verdict REJECT, expected loss EUR 1,017 against
+   keeping the rooms for non-group guests, breakeven EUR 113.56, protection
    level y* = 180.1 as context (6.9 unprotected rooms). Explain in one
-   sentence why the block fails: the offer is EUR 13.55 below the
+   sentence why the block fails: the offer is EUR 13.56 below the
    breakeven, and only 6.9 rooms are unprotected, fewer than the 25
    requested --- both criteria agree.
 4. Raise the rate to EUR 115 (above breakeven) and re-run: ACCEPT ---
@@ -72,10 +71,11 @@ beat, then talk through the result while it lands.
 1. Allocation tab: the Jan 9--15, 2017 preset week with four competing
    offers. Click Run (~1.3 s --- the only LP solve in the demo; say so).
 2. Read the result: 2 of 4 offers accepted, optimal revenue EUR 84,513,
-   56 positive bid prices per night and room type, and room types B and L
+   63 full bid prices per night and room type, and room types B and L
    priced at the January average EUR 74.62 because they have no January
-   transient rate --- the opportunity cost the rejected offers' rates sit
-   below.
+   non-group rate. The two B offers are capacity-infeasible at K_B = 1
+   (L has K_L = 0), so their rates never enter the decision --- this is not
+   a "below opportunity cost" story.
 
 ## Screen 4: Run history --- Implementation review (3 min)
 
@@ -104,7 +104,7 @@ beat, then talk through the result while it lands.
    same star schema: Roll-up (month -> quarter -> year, switch the
    measure revenue / room-nights / ADR), Drill-down (a month decomposed
    by market segment), Slice (one segment across months --- pick
-   "Groups" and show its share of property room-nights), Dice (hotel x
+   "Groups" and show its share of property revenue), Dice (hotel x
    month x year with the room-type x month cross-tab).
 2. Close the loop: the same warehouse the dashboard reads, queried the
    OLAP way --- analysis, not just reporting.
@@ -112,7 +112,7 @@ beat, then talk through the result while it lands.
 ## Close (1 min)
 
 Six screens, five models, one registry: every number the manager just saw
-was produced by the same validated pipeline the tests pin (69 tests,
+was produced by the same validated pipeline the tests pin (71 tests,
 golden numbers), logged with its full parameters, and traceable to the
 assumptions on the catalog cards. The DSS supports the decision; it does
 not make it.

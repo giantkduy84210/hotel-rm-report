@@ -1,7 +1,7 @@
 \subsection{Model Base and Model Catalog}
 
 \paragraph{From data to models.}
-The models are not built on the raw CSV extract but on the warehouse of Section~3.2, which supplies three ingredients. First, \emph{per-night demand with segment detail}: \texttt{fact\_room\_night} gives, for every stay night, the room rate, the segment, and whether the stay occurred --- the basis for demand time series and for the group-versus-transient split. Second, a \emph{dense capacity snapshot}: \texttt{fact\_daily\_occupancy} gives rooms sold and estimated capacity for every (hotel, date, room type), including nights with zero sales --- the denominator of occupancy and the right-hand side of every capacity constraint. Third, the \emph{booking window}: lead times and reservation-status dates record when each booking was made and, when cancelled, when --- the basis for the cutoff-based show-up probabilities. Each model consumes a specific slice of this foundation; the paragraphs below state exactly what each model takes in, computes, and produces.
+The models are not built on the raw CSV extract but on the warehouse of Section~3.2, which supplies three ingredients. First, \emph{per-night demand with segment detail}: \texttt{fact\_room\_night} gives, for every stay night, the room rate, the segment, and whether the stay occurred --- the basis for demand time series and for the group-versus-non-group split. Second, a \emph{dense capacity snapshot}: \texttt{fact\_daily\_occupancy} gives rooms sold and estimated capacity for every (hotel, date, room type), including nights with zero sales --- the denominator of occupancy and the right-hand side of every capacity constraint. Third, the \emph{booking window}: lead times and reservation-status dates record when each booking was made and, when cancelled, when --- the basis for the cutoff-based show-up probabilities. Each model consumes a specific slice of this foundation; the paragraphs below state exactly what each model takes in, computes, and produces.
 
 \subsubsection{The modelling framework}
 
@@ -76,7 +76,7 @@ The suite also covers six of the seven functions that constitute ``\emph{all the
 \subsubsection{The five models}
 
 \paragraph{M1 --- demand forecasting (dynamic, risk; predictive model).}
-\emph{Business question:} how many rooms will the hotel sell each night over the coming weeks? \emph{Input:} the dense time series of rooms sold per stay date (from \texttt{fact\_daily\_occupancy}), optionally split by segment, together with the calendar attributes of \texttt{dim\_date} (day of week, month of year, holiday flags). \emph{Computation:} Holt--Winters exponential smoothing with a weekly cycle decomposes the series into level, trend, and periodic components and extrapolates them $h$ days ahead. With $y_t$ the realised nightly demand, period length $s = 7$, and smoothing constants $\alpha, \beta, \gamma \in (0,1)$ estimated in the fitting step, the three state recursions and the $h$-step forecast are
+\emph{Business question:} how many rooms will the hotel sell each night over the coming weeks? \emph{Input:} the dense hotel-level time series of rooms sold per stay date. The model's \texttt{read\_series} reads only two fields --- \texttt{DateKey} and \texttt{RoomsSold} from the shared daily view --- and fits the weekly cycle internally; no calendar covariates, holiday flags, or segment split enter the forecast. \emph{Computation:} Holt--Winters exponential smoothing with a weekly cycle decomposes the series into level, trend, and periodic components and extrapolates them $h$ days ahead. With $y_t$ the realised nightly demand, period length $s = 7$, and smoothing constants $\alpha, \beta, \gamma \in (0,1)$ estimated in the fitting step, the three state recursions and the $h$-step forecast are
 \begin{align}
 L_t &= \alpha\,(y_t - S_{t-s}) + (1-\alpha)\,(L_{t-1} + b_{t-1}) && \text{(level)} \label{eq:m1level}\\
 b_t &= \beta\,(L_t - L_{t-1}) + (1-\beta)\,b_{t-1} && \text{(trend)} \label{eq:m1trend}\\
@@ -95,7 +95,7 @@ The same series is also forecast by seasonal-naive baselines (repeat last week; 
 \midrule
 Decision & --- (a predictive model informs decisions; it makes none) & --- \\
 Uncontrollable (random) & $y_t$: realised nightly rooms sold, $t = 1,\ldots,T$ & chance \\
-Uncontrollable (parameter) & $\alpha, \beta, \gamma \in (0,1)$: smoothing constants (estimated in the fitting step); $s = 7$: period length of the weekly cycle; calendar attributes of \texttt{dim\_date} & --- (functions) \\
+Uncontrollable (parameter) & $\alpha, \beta, \gamma \in (0,1)$: smoothing constants (estimated in the fitting step); $s = 7$: period length of the weekly cycle & --- (functions) \\
 Intermediate & $L_t$ level, $b_t$ trend, $S_t$ periodic index \eqref{eq:m1level}--\eqref{eq:m1periodic} & chance \\
 Result & $\hat{y}_{T+h}$ forecast per future date \eqref{eq:m1forecast}; backtest errors (MAE, RMSE, WAPE) & value \\
 \bottomrule
@@ -123,17 +123,17 @@ Result & $\hat{y}_{T+h}$ forecast per future date \eqref{eq:m1forecast}; backtes
 \end{figure}
 
 \paragraph{M2 --- Littlewood group decision (static, risk; optimisation via analytic formula).}
-\emph{Business question:} a group offers to book $G$ rooms for $n$ nights at a discounted rate $p_L$ --- accept or reject? \emph{Input:} the group request (rooms, nights, rate); the full transient rate $p_H$ for the arrival month; the month-of-year forecast of transient demand for the requested nights (mean $\mu$ and standard deviation $\sigma$, from M1); capacity $C$. \emph{Computation:} the classical two-class rule computes the protection level --- the number of rooms reserved for full-rate guests --- from
+\emph{Business question:} a group offers to book $G$ rooms for $n$ nights at a discounted rate $p_L$ --- accept or reject? \emph{Input:} the group request (rooms, nights, rate); the mean kept \emph{non-group} ADR $p_H$ for the arrival month (booking-nights whose market segment is not Groups); the month-of-year forecast of non-group demand for the requested nights (mean $\mu$ and standard deviation $\sigma$, from M1); capacity $C$. \emph{Computation:} the classical two-class rule computes the protection level --- the number of rooms reserved for non-group demand --- from
 \begin{equation}
 P(D_H > y^{*}) = \frac{p_L}{p_H},
 \label{eq:m2rule}
 \end{equation}
-where $D_H \sim N(\mu, \sigma^2)$ is the transient demand for the arrival month, so $y^{*} = \mu + \sigma\,\Phi^{-1}(1 - p_L/p_H)$. For a fixed-size, take-it-or-leave-it group, however, the operating rule is the \emph{exact expected-revenue comparison}: the expected revenue of accepting (group revenue plus the expected transient revenue on the remaining rooms, $p_H \cdot \mathrm{E}[\min(D_H, C-G)]$, evaluated through the normal-loss function) minus the expected revenue of rejecting, over the $n$ nights of the stay,
+where $D_H \sim N(\mu, \sigma^2)$ is the non-group demand for the arrival month, so $y^{*} = \mu + \sigma\,\Phi^{-1}(1 - p_L/p_H)$. For a fixed-size, take-it-or-leave-it group, however, the operating rule is the \emph{exact expected-revenue comparison}: the expected revenue of accepting (group revenue plus the expected non-group revenue on the remaining rooms, $p_H \cdot \mathrm{E}[\min(D_H, C-G)]$, evaluated through the normal-loss function) minus the expected revenue of rejecting, over the $n$ nights of the stay,
 \begin{equation}
 \Delta = n \cdot \bigl[\,p_L\,G + p_H\,\mathrm{E}[\min(D_H, C-G)] - p_H\,\mathrm{E}[\min(D_H, C)]\,\bigr],
 \label{eq:m2delta}
 \end{equation}
-and the group is accepted iff $\Delta \ge 0$. The protection level $y^{*}$ prices the \emph{marginal} room while $\Delta$ prices the block as a whole, so the two can disagree for large blocks --- with a fixed group the block criterion decides, and $y^{*}$ is retained as class-level context (the threshold a marginal, room-by-room sale would use). \emph{Output:} the accept/reject recommendation, the expected-revenue difference, and the breakeven group rate $p_L^{*}$ (the rate at which $\Delta = 0$, consistent with the verdict). The rule is the original closed form of revenue management~\cite{littlewood2005}; its key assumption --- discounted demand arrives before full-fare demand --- is checkable in the data (group bookings have systematically longer lead times than transient bookings), and contemporary guidance frames the same decision as dynamic group pricing~\cite{amadeus2023}.
+and the group is accepted iff $\Delta \ge 0$. The protection level $y^{*}$ prices the \emph{marginal} room while $\Delta$ prices the block as a whole, so the two can disagree for large blocks --- with a fixed group the block criterion decides, and $y^{*}$ is retained as class-level context (the threshold a marginal, room-by-room sale would use). \emph{Output:} the accept/reject recommendation, the expected-revenue difference, and the breakeven group rate $p_L^{*}$ (the rate at which $\Delta = 0$, consistent with the verdict). The rule is the original closed form of revenue management~\cite{littlewood2005}; its key assumption --- discounted demand arrives before full-fare demand --- is consistent with the data but not proved by it: in H1 the median group lead time is 162 days against 12 for Direct bookings, while among H2's kept bookings the Groups median (79 days) is below Offline TA/TO (86 days). Median lead time is a proxy for arrival order, not proof that discounted demand always arrives first. Contemporary guidance frames the same decision as dynamic group pricing~\cite{amadeus2023}.
 
 \begin{table}[H]
 \centering
@@ -144,21 +144,24 @@ and the group is accepted iff $\Delta \ge 0$. The protection level $y^{*}$ price
 \textbf{Role} & \textbf{Symbol and definition} & \textbf{Node} \\
 \midrule
 Decision & accept/reject the fixed-size group via the expected-revenue comparison $\Delta \ge 0$ \eqref{eq:m2delta} ($y^{*}$ retained as class-level context) & decision \\
-Uncontrollable (random) & $D_H \sim N(\mu, \sigma^2)$: transient demand for the arrival month; $\hat{y}$: M1's month-of-year forecast (the source of $\mu$, $\sigma$), observed before the decision & chance \\
-Uncontrollable (parameter) & $p_L, p_H$: group and transient rates ($p_H$ is the arrival month's transient rate); $C$: capacity; $G, n$: group size and nights (the offer) & --- (functions) \\
-Intermediate & $X = \min(D_H, y)$: transient rooms sold; $\mathrm{E}[X]$ via the normal-loss function & chance \\
+Uncontrollable (random) & $D_H \sim N(\mu, \sigma^2)$: non-group demand for the arrival month; $\hat{y}$: M1's month-of-year forecast (the source of $\mu$, $\sigma$), observed before the decision & chance \\
+Uncontrollable (parameter) & $p_L, p_H$: group rate and mean kept non-group ADR ($p_H$ is the arrival month's non-group rate); $C$: capacity; $G, n$: group size and nights (the offer) & --- (functions) \\
+Intermediate & $X = \min(D_H, y)$: non-group rooms sold; $\mathrm{E}[X]$ via the normal-loss function & chance \\
 Result & $\Delta$: expected-revenue difference (accept vs.\ reject); accept/reject; breakeven group rate & value \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\paragraph{Two documented design choices in the demand inputs.}
+First, M2 and M3 always fit Holt--Winters for their level/trend inputs, regardless of which method M1's \texttt{auto} mode selects. At H2 the auto winner is the repeat-last-week baseline, but the downstream models still use the Holt--Winters fit and its pooled error: the smooth level/trend representation and its error distribution are what M2's normal demand model needs, while the auto winner governs the forecast screen. Second, $\sigma$ is the hotel-level Holt--Winters pooled error used \emph{unscaled} --- it is not multiplied by the non-group booking share --- a deliberately conservative choice that widens the demand distribution; only $\mu$ is scaled by the non-group booking share. That share counts \emph{bookings} (each kept booking once), while $p_H$ averages \emph{booking-nights} --- the two units are deliberately distinct.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
 \node[idchance] (fc) at (0,1.15) {forecast $\hat{y}$\\ (from M1)};
 \node[iddec] (y) at (0,0) {accept / reject\\ the group};
-\node[idchance] (d) at (0,-1.15) {transient demand\\ $D_H \sim N(\mu,\sigma^2)$};
-\node[idchance] (x) at (3.5,0) {transient sales\\ $X=\min(D_H,y)$};
+\node[idchance] (d) at (0,-1.15) {non-group demand\\ $D_H \sim N(\mu,\sigma^2)$};
+\node[idchance] (x) at (3.5,0) {non-group sales\\ $X=\min(D_H,y)$};
 \node[idval] (v) at (6.7,0) {expected revenue\\ difference $\Delta$};
 \draw[idinfo] (fc) -- (y);
 \draw[idar] (fc) -- (d);
@@ -172,15 +175,18 @@ Result & $\Delta$: expected-revenue difference (accept vs.\ reject); accept/reje
 \end{figure}
 
 \paragraph{M3 --- allocation by linear programming (static, certainty; optimisation via algorithm).}
-\emph{Business question:} several group requests compete for capacity across a week of multiple room types --- which to accept, and what is one more room-night worth? \emph{Input:} capacity per (night, room type) (from the warehouse estimate); the forecasted transient demand and rates per (night, type) (from M1 and the month-of-year rate card); the set of group offers (rooms, nights, types, rates). Where a room type has no transient rate in the requested month, the model prices it at that month's average rate. \emph{Computation:} a mixed-integer linear program (continuous allocations, binary acceptances) over decision variables $y_{d,t}$ (rooms sold to transients per night and type) and $z_g \in \{0,1\}$ (accept group $g$):
+\emph{Business question:} several group requests compete for capacity across a week of multiple room types --- which to accept, and what is one more room-night worth? \emph{Input:} capacity per (night, room type) (from the warehouse estimate); the forecasted non-group demand and rates per (night, type) (from M1 and the month-of-year rate card); the set of group offers (rooms, nights, types, rates). Where a room type has no non-group rate in the requested month, the model prices it at that month's average rate. \emph{Computation:} a mixed-integer linear program (continuous allocations, binary acceptances) over decision variables $y_{d,t}$ (rooms sold to non-group guests per night and type) and $z_g \in \{0,1\}$ (accept group $g$):
 \begin{equation}
 \max \sum_{d,t} r_{d,t}\, y_{d,t} + \sum_{g} R_g\, z_g
 \quad\text{s.t.}\quad
-y_{d,t} + \sum_{g \ni (d,t)} u_{g}\, z_g \le K_{d,t}, \quad
+y_{d,t} + \sum_{g \ni (d,t)} u_{g}\, z_g \le K_{t}, \quad
 0 \le y_{d,t} \le \hat{D}_{d,t},
 \label{eq:m3lp}
 \end{equation}
-solved with PuLP. \emph{Output:} the optimal revenue, the accepted set of groups, and the dual value of each capacity constraint --- the \emph{bid price}: ``\emph{the sum of the capacity constraint dual variable values across all intended stayover nights}'', with the operating rule that ``\emph{a reservation is accepted only if the revenue to be obtained from the customer exceeds the bid price}''~\cite{pimentel2019}. Because it takes point forecasts as given, the randomness of demand is handled upstream by M1 and M2 --- hence its certainty classification. Table~\ref{tab:lpcomponents} maps the six LP components of the course onto this program.
+solved with PuLP. \emph{Output:} the optimal revenue, the accepted set of groups, and the dual value of each capacity constraint --- the \emph{bid price}: ``\emph{the sum of the capacity constraint dual variable values across all intended stayover nights}'', with the operating rule that ``\emph{a reservation is accepted only if the revenue to be obtained from the customer exceeds the bid price}''~\cite{pimentel2019}. In the implementation the reported bid price is the \emph{full} dual --- the room-type capacity dual plus the hotel-night capacity dual --- because a room-night consumes both constraints; this is the Talluri--van Ryzin bid price, and using the type dual alone would understate the opportunity cost. Because it takes point forecasts as given, the randomness of demand is handled upstream by M1 and M2 --- hence its certainty classification. Table~\ref{tab:lpcomponents} maps the six LP components of the course onto this program.
+
+\paragraph{What $K_t$ is, and what it is not.}
+The per-type capacities are observed maxima, not a physical partition of the hotel. On the executed warehouse, the H1 maxima sum to $141+1+14+64+37+12+10+3+0 = 282$ rooms against a hotel capacity of 187 (H2: $217+14+2+63+13+9+4 = 322$ against 226). The type constraints preserve each type's historical peak but do not assert that every type can peak on the same night; the hotel-level constraint $C$ is the physical cap, and the per-type maxima are upper bounds used to keep the LP from assigning a type more rooms than it has ever sold. This is a documented modelling approximation, visible in the catalog's limitations.
 
 \begin{table}[H]
 \centering
@@ -190,11 +196,11 @@ solved with PuLP. \emph{Output:} the optimal revenue, the accepted set of groups
 \toprule
 \textbf{Component} & \textbf{In M3} \\
 \midrule
-Decision variables & $y_{d,t}$ (transient rooms per night/type); $z_g$ (accept group $g$) \\
+Decision variables & $y_{d,t}$ (non-group rooms per night/type); $z_g$ (accept group $g$) \\
 Objective function & $\max \sum r_{d,t} y_{d,t} + \sum R_g z_g$ (total revenue) \\
-Objective coefficients & transient rates $r_{d,t}$; group revenues $R_g$ \\
+Objective coefficients & non-group rates $r_{d,t}$; group revenues $R_g$ \\
 Constraints & capacity per (night, type); demand upper bounds \\
-Capacities & $K_{d,t}$ rooms per night and type; $\hat{D}_{d,t}$ demand bounds \\
+Capacities & $K_t$: observed maximum rooms sold per type (an upper bound, not a physical partition); $C$: hotel capacity; $\hat{D}_{d,t}$ demand bounds \\
 Technology coefficients & $u_g$ = room-nights a group consumes on (night, type) \\
 \bottomrule
 \end{tabularx}
@@ -208,9 +214,9 @@ Technology coefficients & $u_g$ = room-nights a group consumes on (night, type) 
 \toprule
 \textbf{Role} & \textbf{Symbol and definition} & \textbf{Node} \\
 \midrule
-Decision & $y_{d,t} \ge 0$: transient rooms per (night, type); $z_g \in \{0,1\}$: accept group $g$ & decision \\
+Decision & $y_{d,t} \ge 0$: non-group rooms per (night, type); $z_g \in \{0,1\}$: accept group $g$ & decision \\
 Uncontrollable (random) & $\hat{D}_{d,t}$: M1's forecast, observed before the decisions are made (drawn as the chance node of Fig.~\ref{fig:id-m3}); within the program it is taken as given --- hence the certainty classification & chance \\
-Uncontrollable (parameter) & $K_{d,t}$: capacity; $r_{d,t}$: transient rates from the month's rate card; $R_g$: group revenue; $u_g$: room-nights used ($\hat{D}_{d,t}$ enters the program as the demand bound) & --- (functions) \\
+Uncontrollable (parameter) & $K_t$: observed per-type capacity maximum; $C$: hotel capacity; $r_{d,t}$: non-group rates from the month's rate card; $R_g$: group revenue; $u_g$: room-nights used ($\hat{D}_{d,t}$ enters the program as the demand bound) & --- (functions) \\
 Intermediate & $\pi_{d,t}$: shadow prices of the capacity constraints (bid prices) & chance \\
 Result & $Z^{*}$: optimal revenue; the accepted set; the bid prices $\pi_{d,t}$ & value \\
 \bottomrule
@@ -221,7 +227,7 @@ Result & $Z^{*}$: optimal revenue; the accepted set; the bid prices $\pi_{d,t}$ 
 \centering
 \begin{tikzpicture}
 \node[idchance] (f) at (0,0) {forecast demand\\ $\hat{D}_{d,t}$ (from M1)};
-\node[iddec] (y) at (3.2,0.95) {transient allocation\\ $y_{d,t}$};
+\node[iddec] (y) at (3.2,0.95) {non-group allocation\\ $y_{d,t}$};
 \node[iddec] (z) at (3.2,-0.95) {group acceptance\\ $z_g \in \{0,1\}$};
 \node[idval] (Z) at (6.5,0) {optimal revenue $Z^{*}$};
 \draw[idinfo] (f) -- (y);
@@ -234,7 +240,7 @@ Result & $Z^{*}$: optimal revenue; the accepted set; the bid prices $\pi_{d,t}$ 
 \end{figure}
 
 \paragraph{M4 --- overbooking (static, risk; optimisation via analytic formula, verified by simulation).}
-\emph{Business question:} for a night in a given month, with $C$ rooms, how many bookings $B$ should be accepted? \emph{Input:} capacity $C$; the show-up probability $p$ for the stay month, estimated at a cut-off $h$ days before arrival from bookings still on the books (the dataset records values as of the day prior to arrival~\cite{antonio2019}, and industry practice revises forecasts 7--30 days before arrival~\cite{jawabreh2026}); the room revenue $r$; the walk cost $c_w$, a management-set parameter --- the literature acknowledges this cost as ``\emph{subjective}''~\cite{pimentel2019}. \emph{Computation:} with $S \sim \mathrm{Binomial}(B, p)$ arrivals, the expected profit is $\pi(B) = r\,\mathrm{E}[\min(S,C)] - c_w\,\mathrm{E}[(S-C)^+]$; the optimal limit is the smallest $B$ satisfying the critical-ratio condition
+\emph{Business question:} for a night in a given month, with $C$ rooms, how many bookings $B$ should be accepted? \emph{Input:} capacity $C$; the show-up probability $p$ for the stay month, estimated at a cut-off $h$ days before arrival from bookings still on the books (the source's \texttt{ReservationStatusDate} is the last status change --- the cancellation date for cancelled bookings and the check-out date for kept stays --- so it is not a $T-1$ snapshot; the estimator admits a booking only if it was made at least $h$ days before arrival and was not cancelled before the cut-off, which reconstructs the on-the-books state from information available at that cut-off; industry practice revises forecasts 7--30 days before arrival~\cite{jawabreh2026}); the room revenue $r$; the walk cost $c_w$, a management-set parameter --- the literature acknowledges this cost as ``\emph{subjective}''~\cite{pimentel2019}. \emph{Computation:} with $S \sim \mathrm{Binomial}(B, p)$ arrivals, the expected profit is $\pi(B) = r\,\mathrm{E}[\min(S,C)] - c_w\,\mathrm{E}[(S-C)^+]$; the optimal limit is the smallest $B$ satisfying the critical-ratio condition
 \begin{equation}
 P(S \geq C) \;\geq\; \frac{r}{r + c_w},
 \label{eq:m4ratio}
