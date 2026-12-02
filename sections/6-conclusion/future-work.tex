@@ -9,6 +9,9 @@ The current forecasts are based on realised bookings, which is a conservative es
 \paragraph{Overbooking stratification.}
 The show-up probability $p$ is currently estimated per (hotel, month of year, cut-off). The dataset supports a finer stratification by \texttt{deposit\_type} (guests who prepaid are demonstrably less likely to cancel), and the literature acknowledges that cancellation distributions are not uniform across booking classes~\cite{pimentel2019}. Stratifying $p$ by deposit type would make the overbooking model more precise.
 
+\paragraph{Group-cancellation-adjusted M2.}
+M2 values an accepted block as committed revenue, but group room-nights have the lowest kept share in the extract (56.4\% kept at H1, 32.2\% at H2, with median cancellations 62 and 95 days before arrival). Discounting the group term by a segment keep probability --- or conditioning on the cancellation date and the remaining resale window --- would make $\Delta$ and the breakeven rate risk-adjusted rather than optimistic. Deposit and attrition data, absent from the extract, would let that keep probability be estimated instead of assumed.
+
 \paragraph{Elasticity estimation.}
 The price elasticity in M5 is currently an unverifiable assumption because the dataset contains no independent price variation. A field experiment (A/B testing of different rates, as the systematic review recommends~\cite{jawabreh2026}) or access to a dataset with rate-change history would allow the elasticity to be estimated rather than assumed, moving M5 from the uncertainty class to the risk class.
 
