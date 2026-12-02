@@ -4,7 +4,7 @@
 1. Total rooms: estimated from max(rooms_sold_per_day) in data (dataset does not include this)
 2. adr = 0 bookings are complimentary rooms (filtered or noted)
 3. Revenue = adr × nights = room revenue only (no F&B, parking, spa)
-4. Season definition derived from data (GROUP BY month → observe ADR/occupancy)
+4. Month-of-year demand profile derived from data (GROUP BY month → observe ADR/occupancy)
 5. Walk cost estimated by domain expert (parameter in UI, not from data)
 
 ## Limitations

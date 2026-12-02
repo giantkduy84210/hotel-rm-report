@@ -76,11 +76,11 @@ The suite also covers six of the seven functions that constitute ``\emph{all the
 \subsubsection{The five models}
 
 \paragraph{M1 --- demand forecasting (dynamic, risk; predictive model).}
-\emph{Business question:} how many rooms will the hotel sell each night over the coming weeks? \emph{Input:} the dense time series of rooms sold per stay date (from \texttt{fact\_daily\_occupancy}), optionally split by segment, together with the calendar attributes of \texttt{dim\_date} (day of week, month, holiday flags). \emph{Computation:} Holt--Winters exponential smoothing with weekly seasonality decomposes the series into level, trend, and seasonal components and extrapolates them $h$ days ahead. With $y_t$ the realised nightly demand, season length $s = 7$, and smoothing constants $\alpha, \beta, \gamma \in (0,1)$ estimated in the fitting step, the three state recursions and the $h$-step forecast are
+\emph{Business question:} how many rooms will the hotel sell each night over the coming weeks? \emph{Input:} the dense time series of rooms sold per stay date (from \texttt{fact\_daily\_occupancy}), optionally split by segment, together with the calendar attributes of \texttt{dim\_date} (day of week, month of year, holiday flags). \emph{Computation:} Holt--Winters exponential smoothing with a weekly cycle decomposes the series into level, trend, and periodic components and extrapolates them $h$ days ahead. With $y_t$ the realised nightly demand, period length $s = 7$, and smoothing constants $\alpha, \beta, \gamma \in (0,1)$ estimated in the fitting step, the three state recursions and the $h$-step forecast are
 \begin{align}
 L_t &= \alpha\,(y_t - S_{t-s}) + (1-\alpha)\,(L_{t-1} + b_{t-1}) && \text{(level)} \label{eq:m1level}\\
 b_t &= \beta\,(L_t - L_{t-1}) + (1-\beta)\,b_{t-1} && \text{(trend)} \label{eq:m1trend}\\
-S_t &= \gamma\,(y_t - L_{t-1} - b_{t-1}) + (1-\gamma)\,S_{t-s} && \text{(seasonal)} \label{eq:m1seasonal}\\
+S_t &= \gamma\,(y_t - L_{t-1} - b_{t-1}) + (1-\gamma)\,S_{t-s} && \text{(periodic)} \label{eq:m1periodic}\\
 \hat{y}_{T+h} &= L_T + h\,b_T + S_{T+h-s\lceil h/s \rceil} && \text{($h$-step forecast)} \label{eq:m1forecast}
 \end{align}
 The same series is also forecast by seasonal-naive baselines (repeat last week; same week last year scaled by recent growth). \emph{Output:} a point forecast $\hat{y}_{T+h}$ for each future date, plus the empirical forecast-error distribution from a rolling backtest. The evaluation discipline follows the field: all methods compete on the same backtest, and the winner is used --- not assumed (simple exponential smoothing was the most accurate method in four of eleven tested horizons in Ampountolas and Legg's multi-property study, as summarised in Yeoman et al.'s 2024 editorial~\cite{yeoman2024}).
@@ -95,8 +95,8 @@ The same series is also forecast by seasonal-naive baselines (repeat last week; 
 \midrule
 Decision & --- (a predictive model informs decisions; it makes none) & --- \\
 Uncontrollable (random) & $y_t$: realised nightly rooms sold, $t = 1,\ldots,T$ & chance \\
-Uncontrollable (parameter) & $\alpha, \beta, \gamma \in (0,1)$: smoothing constants (estimated in the fitting step); $s = 7$: season length; calendar attributes of \texttt{dim\_date} & --- (functions) \\
-Intermediate & $L_t$ level, $b_t$ trend, $S_t$ seasonal index \eqref{eq:m1level}--\eqref{eq:m1seasonal} & chance \\
+Uncontrollable (parameter) & $\alpha, \beta, \gamma \in (0,1)$: smoothing constants (estimated in the fitting step); $s = 7$: period length of the weekly cycle; calendar attributes of \texttt{dim\_date} & --- (functions) \\
+Intermediate & $L_t$ level, $b_t$ trend, $S_t$ periodic index \eqref{eq:m1level}--\eqref{eq:m1periodic} & chance \\
 Result & $\hat{y}_{T+h}$ forecast per future date \eqref{eq:m1forecast}; backtest errors (MAE, RMSE, WAPE) & value \\
 \bottomrule
 \end{tabularx}
@@ -108,7 +108,7 @@ Result & $\hat{y}_{T+h}$ forecast per future date \eqref{eq:m1forecast}; backtes
 \node[idchance] (y) at (0,0) {realised demand\\ $y_1, \ldots, y_T$};
 \node[idchance] (L) at (3.0,1.05) {level $L_T$};
 \node[idchance] (b) at (3.0,0) {trend $b_T$};
-\node[idchance] (S) at (3.0,-1.05) {seasonal indices\\ $S_{T-s+1},\ldots,S_T$};
+\node[idchance] (S) at (3.0,-1.05) {periodic indices\\ $S_{T-s+1},\ldots,S_T$};
 \node[idval] (f) at (6.1,0) {forecast\\ $\hat{y}_{T+h}$};
 \draw[idar] (y) -- (L);
 \draw[idar] (y) -- (b);
@@ -118,17 +118,17 @@ Result & $\hat{y}_{T+h}$ forecast per future date \eqref{eq:m1forecast}; backtes
 \draw[idar] (b) -- (f);
 \draw[idar] (S) -- (f);
 \end{tikzpicture}
-\caption{M1 influence diagram. There is no decision node --- a forecasting model informs decisions, it makes none. The realised series conditions the three state components \eqref{eq:m1level}--\eqref{eq:m1seasonal}, which combine into the forecast \eqref{eq:m1forecast}; in the chaining of Figure~\ref{fig:chaining}, $\hat{y}_{T+h}$ reaches the decision nodes of M2 and M3 as \emph{informational} arcs.}
+\caption{M1 influence diagram. There is no decision node --- a forecasting model informs decisions, it makes none. The realised series conditions the three state components \eqref{eq:m1level}--\eqref{eq:m1periodic}, which combine into the forecast \eqref{eq:m1forecast}; in the chaining of Figure~\ref{fig:chaining}, $\hat{y}_{T+h}$ reaches the decision nodes of M2 and M3 as \emph{informational} arcs.}
 \label{fig:id-m1}
 \end{figure}
 
 \paragraph{M2 --- Littlewood group decision (static, risk; optimisation via analytic formula).}
-\emph{Business question:} a group offers to book $G$ rooms for $n$ nights at a discounted rate $p_L$ --- accept or reject? \emph{Input:} the group request (rooms, nights, rate); the full transient rate $p_H$; the forecast of transient demand for the requested nights (mean $\mu$ and standard deviation $\sigma$, from M1); capacity $C$. \emph{Computation:} the classical two-class rule computes the protection level --- the number of rooms reserved for full-rate guests --- from
+\emph{Business question:} a group offers to book $G$ rooms for $n$ nights at a discounted rate $p_L$ --- accept or reject? \emph{Input:} the group request (rooms, nights, rate); the full transient rate $p_H$ for the arrival month; the month-of-year forecast of transient demand for the requested nights (mean $\mu$ and standard deviation $\sigma$, from M1); capacity $C$. \emph{Computation:} the classical two-class rule computes the protection level --- the number of rooms reserved for full-rate guests --- from
 \begin{equation}
 P(D_H > y^{*}) = \frac{p_L}{p_H},
 \label{eq:m2rule}
 \end{equation}
-where $D_H \sim N(\mu, \sigma^2)$ is the transient demand, so $y^{*} = \mu + \sigma\,\Phi^{-1}(1 - p_L/p_H)$. For a fixed-size, take-it-or-leave-it group, however, the operating rule is the \emph{exact expected-revenue comparison}: the expected revenue of accepting (group revenue plus the expected transient revenue on the remaining rooms, $p_H \cdot \mathrm{E}[\min(D_H, C-G)]$, evaluated through the normal-loss function) minus the expected revenue of rejecting, over the $n$ nights of the stay,
+where $D_H \sim N(\mu, \sigma^2)$ is the transient demand for the arrival month, so $y^{*} = \mu + \sigma\,\Phi^{-1}(1 - p_L/p_H)$. For a fixed-size, take-it-or-leave-it group, however, the operating rule is the \emph{exact expected-revenue comparison}: the expected revenue of accepting (group revenue plus the expected transient revenue on the remaining rooms, $p_H \cdot \mathrm{E}[\min(D_H, C-G)]$, evaluated through the normal-loss function) minus the expected revenue of rejecting, over the $n$ nights of the stay,
 \begin{equation}
 \Delta = n \cdot \bigl[\,p_L\,G + p_H\,\mathrm{E}[\min(D_H, C-G)] - p_H\,\mathrm{E}[\min(D_H, C)]\,\bigr],
 \label{eq:m2delta}
@@ -144,8 +144,8 @@ and the group is accepted iff $\Delta \ge 0$. The protection level $y^{*}$ price
 \textbf{Role} & \textbf{Symbol and definition} & \textbf{Node} \\
 \midrule
 Decision & accept/reject the fixed-size group via the expected-revenue comparison $\Delta \ge 0$ \eqref{eq:m2delta} ($y^{*}$ retained as class-level context) & decision \\
-Uncontrollable (random) & $D_H \sim N(\mu, \sigma^2)$: transient demand; $\hat{y}$: M1's forecast (the source of $\mu$, $\sigma$), observed before the decision & chance \\
-Uncontrollable (parameter) & $p_L, p_H$: group and transient rates; $C$: capacity; $G, n$: group size and nights (the offer) & --- (functions) \\
+Uncontrollable (random) & $D_H \sim N(\mu, \sigma^2)$: transient demand for the arrival month; $\hat{y}$: M1's month-of-year forecast (the source of $\mu$, $\sigma$), observed before the decision & chance \\
+Uncontrollable (parameter) & $p_L, p_H$: group and transient rates ($p_H$ is the arrival month's transient rate); $C$: capacity; $G, n$: group size and nights (the offer) & --- (functions) \\
 Intermediate & $X = \min(D_H, y)$: transient rooms sold; $\mathrm{E}[X]$ via the normal-loss function & chance \\
 Result & $\Delta$: expected-revenue difference (accept vs.\ reject); accept/reject; breakeven group rate & value \\
 \bottomrule
@@ -172,7 +172,7 @@ Result & $\Delta$: expected-revenue difference (accept vs.\ reject); accept/reje
 \end{figure}
 
 \paragraph{M3 --- allocation by linear programming (static, certainty; optimisation via algorithm).}
-\emph{Business question:} several group requests compete for capacity across a week of multiple room types --- which to accept, and what is one more room-night worth? \emph{Input:} capacity per (night, room type) (from the warehouse estimate); the forecasted transient demand and rates per (night, type) (from M1 and the rate card); the set of group offers (rooms, nights, types, rates). \emph{Computation:} a mixed-integer linear program (continuous allocations, binary acceptances) over decision variables $y_{d,t}$ (rooms sold to transients per night and type) and $z_g \in \{0,1\}$ (accept group $g$):
+\emph{Business question:} several group requests compete for capacity across a week of multiple room types --- which to accept, and what is one more room-night worth? \emph{Input:} capacity per (night, room type) (from the warehouse estimate); the forecasted transient demand and rates per (night, type) (from M1 and the month-of-year rate card); the set of group offers (rooms, nights, types, rates). Where a room type has no transient rate in the requested month, the model prices it at that month's average rate. \emph{Computation:} a mixed-integer linear program (continuous allocations, binary acceptances) over decision variables $y_{d,t}$ (rooms sold to transients per night and type) and $z_g \in \{0,1\}$ (accept group $g$):
 \begin{equation}
 \max \sum_{d,t} r_{d,t}\, y_{d,t} + \sum_{g} R_g\, z_g
 \quad\text{s.t.}\quad
@@ -210,7 +210,7 @@ Technology coefficients & $u_g$ = room-nights a group consumes on (night, type) 
 \midrule
 Decision & $y_{d,t} \ge 0$: transient rooms per (night, type); $z_g \in \{0,1\}$: accept group $g$ & decision \\
 Uncontrollable (random) & $\hat{D}_{d,t}$: M1's forecast, observed before the decisions are made (drawn as the chance node of Fig.~\ref{fig:id-m3}); within the program it is taken as given --- hence the certainty classification & chance \\
-Uncontrollable (parameter) & $K_{d,t}$: capacity; $r_{d,t}$: transient rates; $R_g$: group revenue; $u_g$: room-nights used ($\hat{D}_{d,t}$ enters the program as the demand bound) & --- (functions) \\
+Uncontrollable (parameter) & $K_{d,t}$: capacity; $r_{d,t}$: transient rates from the month's rate card; $R_g$: group revenue; $u_g$: room-nights used ($\hat{D}_{d,t}$ enters the program as the demand bound) & --- (functions) \\
 Intermediate & $\pi_{d,t}$: shadow prices of the capacity constraints (bid prices) & chance \\
 Result & $Z^{*}$: optimal revenue; the accepted set; the bid prices $\pi_{d,t}$ & value \\
 \bottomrule
@@ -234,7 +234,7 @@ Result & $Z^{*}$: optimal revenue; the accepted set; the bid prices $\pi_{d,t}$ 
 \end{figure}
 
 \paragraph{M4 --- overbooking (static, risk; optimisation via analytic formula, verified by simulation).}
-\emph{Business question:} for a night with $C$ rooms, how many bookings $B$ should be accepted? \emph{Input:} capacity $C$; the show-up probability $p$, estimated at a cut-off $h$ days before arrival from bookings still on the books (the dataset records values as of the day prior to arrival~\cite{antonio2019}, and industry practice revises forecasts 7--30 days before arrival~\cite{jawabreh2026}); the room revenue $r$; the walk cost $c_w$, a management-set parameter --- the literature acknowledges this cost as ``\emph{subjective}''~\cite{pimentel2019}. \emph{Computation:} with $S \sim \mathrm{Binomial}(B, p)$ arrivals, the expected profit is $\pi(B) = r\,\mathrm{E}[\min(S,C)] - c_w\,\mathrm{E}[(S-C)^+]$; the optimal limit is the smallest $B$ satisfying the critical-ratio condition
+\emph{Business question:} for a night in a given month, with $C$ rooms, how many bookings $B$ should be accepted? \emph{Input:} capacity $C$; the show-up probability $p$ for the stay month, estimated at a cut-off $h$ days before arrival from bookings still on the books (the dataset records values as of the day prior to arrival~\cite{antonio2019}, and industry practice revises forecasts 7--30 days before arrival~\cite{jawabreh2026}); the room revenue $r$; the walk cost $c_w$, a management-set parameter --- the literature acknowledges this cost as ``\emph{subjective}''~\cite{pimentel2019}. \emph{Computation:} with $S \sim \mathrm{Binomial}(B, p)$ arrivals, the expected profit is $\pi(B) = r\,\mathrm{E}[\min(S,C)] - c_w\,\mathrm{E}[(S-C)^+]$; the optimal limit is the smallest $B$ satisfying the critical-ratio condition
 \begin{equation}
 P(S \geq C) \;\geq\; \frac{r}{r + c_w},
 \label{eq:m4ratio}
@@ -251,7 +251,7 @@ found by an exact binomial scan and cross-checked by Monte Carlo simulation with
 \midrule
 Decision & $B$: booking limit (equivalently, overbooking level $B - C$) & decision \\
 Uncontrollable (random) & $S \sim \mathrm{Binomial}(B, p)$: arrivals (guests who show up) & chance \\
-Uncontrollable (parameter) & $p$: show-up probability at cut-off $h$; $C$: capacity; $r$: room revenue; $c_w$: walk cost (default $1.5\times$ ADR) & --- (functions) \\
+Uncontrollable (parameter) & $p$: month-of-year show-up probability at cut-off $h$; $C$: capacity; $r$: room revenue; $c_w$: walk cost (default $1.5\times$ ADR) & --- (functions) \\
 Intermediate & $O = \min(S, C)$: occupied rooms; $W = (S - C)^{+}$: walked guests & chance \\
 Result & $\pi(B)$: expected profit; $B^{*}$; $P(\text{walk} \geq 1)$; $\mathrm{E}[\text{walks}]$ & value \\
 \bottomrule
@@ -277,7 +277,7 @@ Result & $\pi(B)$: expected profit; $B^{*}$; $P(\text{walk} \geq 1)$; $\mathrm{E
 \end{figure}
 
 \paragraph{M5 --- pricing by goal seeking (static, uncertainty; what-if and sensitivity by formula).}
-\emph{Business question:} what nightly ADR is needed to reach a target RevPAR in a given season? \emph{Input:} the baseline occupancy and ADR of the season (from the warehouse: seasonal averages over realised stays); the price elasticity $e$; the target RevPAR. \emph{Computation:} the constant-elasticity demand response $\text{occ}(\text{ADR}) = \text{occ}_0 \cdot (\text{ADR}/\text{ADR}_0)^{e}$ induces $\text{RevPAR}(\text{ADR}) = \text{ADR} \cdot \text{occ}(\text{ADR})$; a root-finding solver (Brent's method) inverts this curve to find the minimum ADR that achieves the target --- well posed for $-1 < e < 0$, the range in which a rate increase still raises RevPAR. \emph{Output:} the required ADR, the occupancy at that point, and a tornado chart showing how the answer moves as each parameter varies. Its certainty class is \emph{uncertainty} in a precise sense: the dataset contains no independent price variation, so the elasticity cannot be estimated and must be set by the user as an explicit, visible assumption. The model therefore implements the goal-seeking mode directly --- ``\emph{calculates the values of the inputs necessary to achieve a desired level of an output (goal)}''~\cite{turban2011} --- and the tornado implements sensitivity analysis, which ``\emph{attempts to assess the impact of a change in the input data or parameters on the proposed solution}''.
+\emph{Business question:} what nightly ADR is needed to reach a target RevPAR in a given month of year? \emph{Input:} the baseline occupancy and ADR of the month (from the warehouse: month-of-year averages over realised stays); the price elasticity $e$; the target RevPAR. \emph{Computation:} the constant-elasticity demand response $\text{occ}(\text{ADR}) = \text{occ}_0 \cdot (\text{ADR}/\text{ADR}_0)^{e}$ induces $\text{RevPAR}(\text{ADR}) = \text{ADR} \cdot \text{occ}(\text{ADR})$; a root-finding solver (Brent's method) inverts this curve to find the minimum ADR that achieves the target --- well posed for $-1 < e < 0$, the range in which a rate increase still raises RevPAR. \emph{Output:} the required ADR, the occupancy at that point, and a tornado chart showing how the answer moves as each parameter varies. Its certainty class is \emph{uncertainty} in a precise sense: the dataset contains no independent price variation, so the elasticity cannot be estimated and must be set by the user as an explicit, visible assumption. The model therefore implements the goal-seeking mode directly --- ``\emph{calculates the values of the inputs necessary to achieve a desired level of an output (goal)}''~\cite{turban2011} --- and the tornado implements sensitivity analysis, which ``\emph{attempts to assess the impact of a change in the input data or parameters on the proposed solution}''.
 
 \begin{table}[H]
 \centering
@@ -289,7 +289,7 @@ Result & $\pi(B)$: expected profit; $B^{*}$; $P(\text{walk} \geq 1)$; $\mathrm{E
 \midrule
 Decision & $\mathrm{ADR}$: nightly average daily rate & decision \\
 Uncontrollable (random) & $e$: price elasticity of demand (value genuinely unknown --- no price variation in the data) & chance \\
-Uncontrollable (parameter) & $\mathrm{occ}_0, \mathrm{ADR}_0$: season baselines (from the warehouse); target RevPAR & --- (functions) \\
+Uncontrollable (parameter) & $\mathrm{occ}_0, \mathrm{ADR}_0$: month-of-year baselines (from the warehouse); target RevPAR & --- (functions) \\
 Intermediate & $\mathrm{occ}(\mathrm{ADR}) = \mathrm{occ}_0 (\mathrm{ADR}/\mathrm{ADR}_0)^{e}$: demand response & chance \\
 Result & achieved $\mathrm{RevPAR}(\mathrm{ADR}) = \mathrm{ADR} \cdot \mathrm{occ}(\mathrm{ADR})$; the required ADR (goal seeking); tornado sensitivities & value \\
 \bottomrule
@@ -337,7 +337,7 @@ The models compose exactly as the theory describes model integration --- ``\emph
 \node[uinode] (ui) at (10.2,-1.1) {Revenue manager\\ (web UI)};
 \draw[fl] (dw.south -| m1) -- node[flb, right=1pt] {rooms-sold series; calendar} (m1);
 \draw[fl] (dw.south -| m2) -- node[flb, right=1pt] {rate card; capacity $C$} (m2);
-\draw[fl] (dw.south -| m5) -- node[flb, right=1pt] {seasonal $\mathrm{occ}_0$, $\mathrm{ADR}_0$} (m5);
+\draw[fl] (dw.south -| m5) -- node[flb, right=1pt] {monthly $\mathrm{occ}_0$, $\mathrm{ADR}_0$} (m5);
 \draw[fl] (dw.south -| m3) -- node[flb, right=1pt, pos=0.8] {$K_{d,t}$; rates $r_{d,t}$} (m3);
 \draw[fl] (dw.south -| m4) -- node[flb, right=1pt, pos=0.8] {$\hat{p}$ at cut-off $h$; $C$} (m4);
 \draw[fl] (m1) -- node[flb, above] {$\mu, \sigma$} (m2);

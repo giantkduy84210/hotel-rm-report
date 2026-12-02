@@ -17,10 +17,10 @@ beat, then talk through the result while it lands.
    the app, and the tests share one window, so they can never disagree.
 3. Walk the analytic panels left to right: monthly revenue/ADR (the summer
    peaks), revenue by segment (Online TA 43%, Offline TA/TO 27%, Direct
-   21%), the seasonal scorecard (High 94.4% occupancy vs Low 55.8%),
-   weekday occupancy, group-vs-transient share, and booking lead times
-   (groups book ~162 days out vs 12 for Direct --- the assumption M2
-   stands on).
+   21%), the twelve-month scorecard (August 96.5% occupancy vs January
+   45.1%), weekday occupancy, group-vs-transient share by month, and
+   booking lead times (groups book ~162 days out vs 12 for Direct --- the
+   assumption M2 stands on).
 4. End on the "Decide next" cards: this is the intelligence phase feeding
    the decision screens that follow.
 
@@ -33,7 +33,7 @@ beat, then talk through the result while it lands.
 3. Show the rolling-backtest table: Holt--Winters wins at H1 (MAE 17.68),
    and say why the app's "auto" reads the winner from the stored backtest
    instead of assuming the fancier method. Flip the method selector to
-   "Seasonal naive" and re-run to show the comparison the manager can
+   "Weekly pattern (naive)" and re-run to show the comparison the manager can
    make on their own data.
 
 ## Screen 3: What-if --- Choice (9 min, four tabs)
@@ -42,46 +42,49 @@ beat, then talk through the result while it lands.
 1. Open the What-if screen, Group decision tab. Defaults are the demo
    scenario: 25 rooms, 3 nights, arrival 15 Aug 2016, EUR 100.
 2. Note the live benchmark context next to the rate input: "Your normal
-   rate: EUR 146" (the season rate) --- the manager never types blind.
-3. Click Run (~219 ms): verdict ACCEPT, expected gain +EUR 521 over
-   keeping the rooms for individuals, breakeven EUR 93.05, protection
-   level y* = 171.4 as context. Explain in one sentence why y* alone
-   would have hesitated (only 15.6 unprotected rooms) while the exact
-   expected-revenue comparison accepts the block as a whole.
-4. Type EUR 80 (below breakeven) and re-run: REJECT, delta EUR -979 ---
+   rate: EUR 177" (the August rate) --- the manager never types blind.
+3. Click Run (~219 ms): verdict REJECT, expected loss EUR 1,016 against
+   keeping the rooms for individuals, breakeven EUR 113.55, protection
+   level y* = 180.1 as context (6.9 unprotected rooms). Explain in one
+   sentence why the block fails: the offer is EUR 13.55 below the
+   breakeven, and only 6.9 rooms are unprotected, fewer than the 25
+   requested --- both criteria agree.
+4. Raise the rate to EUR 115 (above breakeven) and re-run: ACCEPT ---
    the same tool shows the boundary, not just the verdict.
 
 **M4 overbooking (2 min).**
-1. Overbooking tab, season High, cut-off 7 days, walk cost 1.5x ADR.
-   Click Run (~224 ms): booking limit B* = 192 against capacity 187 ---
-   accept 5 more bookings than rooms, because a few percent of
-   on-the-books bookings cancel after the cut-off (show-up runs 91-97% by
-   hotel and season).
-2. Mention the replay evidence behind the number: +2.7% revenue at H1
+1. Overbooking tab, month August, cut-off 7 days, walk cost 1.5x ADR.
+   Click Run (~224 ms): booking limit B* = 193 against capacity 187 ---
+   accept 6 more bookings than rooms, because a few percent of
+   on-the-books bookings cancel after the cut-off (show-up runs 88-97% by
+   hotel and month).
+2. Mention the replay evidence behind the number: +3.4% revenue at H1
    with zero walked guests over 427 nights.
 
 **M5 pricing (2 min).**
-1. Pricing tab, Low season, elasticity -0.8, target +20% RevPAR. Click
-   Run (~172 ms): required ADR EUR 140.66 (+148.8%).
-2. Show the tornado: with milder elasticity (-0.64) it drops to EUR 93.80;
-   with more elastic demand (-0.96) there is no finite solution --- the
-   honest treatment of the assumption the model cannot estimate.
+1. Pricing tab, January, elasticity -0.8, target +20% RevPAR. Click
+   Run (~172 ms): required ADR EUR 140.49 (+148.8%).
+2. Show the tornado: with milder elasticity (-0.64) the required rate
+   falls; with more elastic demand (-0.96) there is no finite solution ---
+   the honest treatment of the assumption the model cannot estimate.
 
 **M3 allocation (2 min).**
 1. Allocation tab: the Jan 9--15, 2017 preset week with four competing
    offers. Click Run (~1.3 s --- the only LP solve in the demo; say so).
-2. Read the result: 2 of 4 offers accepted, optimal revenue EUR 83,368,
-   and the bid prices per night and room type --- the opportunity cost
-   the rejected offers' rates sit below.
+2. Read the result: 2 of 4 offers accepted, optimal revenue EUR 84,513,
+   56 positive bid prices per night and room type, and room types B and L
+   priced at the January average EUR 74.62 because they have no January
+   transient rate --- the opportunity cost the rejected offers' rates sit
+   below.
 
 ## Screen 4: Run history --- Implementation review (3 min)
 
 1. Open Run history. Every run from the demo so far is in the log ---
    filter by model, show parameters and headline KPI per row.
-2. Select the M2 ACCEPT run and the M2 EUR-80 REJECT run: side-by-side
-   comparison of their parameters and headline KPIs --- the audit trail
-   that closes Simon's loop. (Select any two runs of the same model for
-   the comparison view.)
+2. Select the M2 default REJECT run and the M2 EUR-115 ACCEPT run:
+   side-by-side comparison of their parameters and headline KPIs --- the
+   audit trail that closes Simon's loop. (Select any two runs of the same
+   model for the comparison view.)
 
 ## Screen 5: Model catalog (2 min)
 
@@ -102,7 +105,7 @@ beat, then talk through the result while it lands.
    measure revenue / room-nights / ADR), Drill-down (a month decomposed
    by market segment), Slice (one segment across months --- pick
    "Groups" and show its share of property room-nights), Dice (hotel x
-   season x year with the room-type x month cross-tab).
+   month x year with the room-type x month cross-tab).
 2. Close the loop: the same warehouse the dashboard reads, queried the
    OLAP way --- analysis, not just reporting.
 

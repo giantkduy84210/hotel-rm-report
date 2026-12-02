@@ -7,7 +7,7 @@ The current design follows the reference architecture --- pricing, overbooking, 
 The current forecasts are based on realised bookings, which is a conservative estimate of true demand. The literature offers methods for unconstraining --- estimating the demand that would have materialised had capacity and rate-class closures not been enforced~\cite{pimentel2019} --- and implementing one would improve the accuracy of M1 and the downstream models.
 
 \paragraph{Overbooking stratification.}
-The show-up probability $p$ is currently estimated per (hotel, season, cut-off). The dataset supports a finer stratification by \texttt{deposit\_type} (guests who prepaid are demonstrably less likely to cancel), and the literature acknowledges that cancellation distributions are not uniform across booking classes~\cite{pimentel2019}. Stratifying $p$ by deposit type would make the overbooking model more precise.
+The show-up probability $p$ is currently estimated per (hotel, month of year, cut-off). The dataset supports a finer stratification by \texttt{deposit\_type} (guests who prepaid are demonstrably less likely to cancel), and the literature acknowledges that cancellation distributions are not uniform across booking classes~\cite{pimentel2019}. Stratifying $p$ by deposit type would make the overbooking model more precise.
 
 \paragraph{Elasticity estimation.}
 The price elasticity in M5 is currently an unverifiable assumption because the dataset contains no independent price variation. A field experiment (A/B testing of different rates, as the systematic review recommends~\cite{jawabreh2026}) or access to a dataset with rate-change history would allow the elasticity to be estimated rather than assumed, moving M5 from the uncertainty class to the risk class.
