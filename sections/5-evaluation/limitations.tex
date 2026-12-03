@@ -23,3 +23,6 @@ The operational demand period is the month of year (1--12), an attribute of \tex
 
 \paragraph{Generalisability.}
 Two hotels in Portugal, 26 months, one market segment focus (leisure and business mix). A four-hotel 2014--2023 successor dataset exists but is available only under NDA~\cite{silvestre2025}, which both justifies the data choice for a public project and signals the direction for future validation.
+
+\paragraph{Governance scope.}
+The system is designed for one role. The revenue manager who runs a model is also the person who adopts its output: there is no draft--submitted--approved workflow, no separation between the preparer and the approver, and no access control beyond the local deployment. The run log records what was run, with which parameters, and when, but not who approved the result. This matches the decision rights defined in Section~2.1, where the manager holds the tactical decisions, and the scope of a single-user application. A multi-user deployment would need three additions before the same log could serve as an audit trail of \emph{decisions} rather than of runs: authenticated users, an explicit run state with the rule that the approver is not the preparer, and a decision record linking the adopted run to the action taken.
