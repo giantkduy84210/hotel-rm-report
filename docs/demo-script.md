@@ -68,14 +68,18 @@ beat, then talk through the result while it lands.
    the honest treatment of the assumption the model cannot estimate.
 
 **M3 allocation (2 min).**
-1. Allocation tab: the Jan 9--15, 2017 preset week with four competing
+1. Allocation tab: the preset week (12--17 Sep 2016) with four competing
    offers. Click Run (~1.3 s --- the only LP solve in the demo; say so).
-2. Read the result: 2 of 4 offers accepted, optimal revenue EUR 84,513,
-   63 full bid prices per night and room type, and room types B and L
-   priced at the January average EUR 74.62 because they have no January
-   non-group rate. The two B offers are capacity-infeasible at K_B = 1
-   (L has K_L = 0), so their rates never enter the decision --- this is not
-   a "below opportunity cost" story.
+   H1: offers 1 and 3 accepted, 2 and 4 rejected, revenue EUR 107,918, bid
+   prices EUR 84.50 (A) and 89.56 (D) on four nights.
+2. The reference week (Jan 9--15, 2017, the golden test) gives 2 of 4
+   accepted, optimal revenue EUR 33,332,
+   and no bid prices: January demand (75--95 rooms a night) never fills the
+   187 rooms, so no room is scarce. The two B offers are capacity-infeasible
+   at K_B = 1 (L has K_L = 0), so their rates never enter the decision ---
+   this is not a "below opportunity cost" story. For a week with scarcity,
+   switch to H2, 7--13 Aug (S4): bid prices appear on the three full
+   nights.
 
 ## Screen 4: Run history --- Implementation review (3 min)
 
