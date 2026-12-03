@@ -60,7 +60,7 @@ M1 & predictive: Holt--Winters ETS plus seasonal-naive baselines & hotel, horizo
 M2 & optimisation via analytic formula: exact expected-revenue comparison $\Delta \ge 0$ (Littlewood protection $y^{*}$ as class-level context) & $G$, $n$, $p_L$, $p_H$, $\mu$, $\sigma$, $C$ $\to$ accept or reject, $\Delta$, breakeven rate \\
 M3 & optimisation by algorithm: LP solved with PuLP and CBC & date range, offers, $K_{d,t}$ $\to$ $Z^{*}$, accepted set, bid prices \\
 M4 & optimisation by analytic formula, verified by Monte Carlo simulation & $C$, $p$, $r$, $c_w$ $\to$ $B^{*}$, $P(\text{walk})$, $\mathrm{E}[\text{walks}]$ \\
-M5 & what-if by formula: Brent inversion with tornado sensitivity & $\mathrm{occ}_0$, $\mathrm{ADR}_0$, $e$, target $\to$ required ADR, tornado \\
+M5 & what-if by formula: Brent inversion with one-way sensitivity & $\mathrm{occ}_0$, $\mathrm{ADR}_0$, $e$, target $\to$ required ADR, sensitivity curves \\
 \bottomrule
 \end{tabularx}
 \end{table}

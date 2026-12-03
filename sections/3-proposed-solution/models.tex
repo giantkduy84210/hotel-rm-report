@@ -283,7 +283,7 @@ Result & $\pi(B)$: expected profit; $B^{*}$; $P(\text{walk} \geq 1)$; $\mathrm{E
 \end{figure}
 
 \paragraph{M5 --- pricing by goal seeking (static, uncertainty; what-if and sensitivity by formula).}
-\emph{Business question:} what nightly ADR is needed to reach a target RevPAR in a given month of year? \emph{Input:} the baseline occupancy and ADR of the month (from the warehouse: month-of-year averages over realised stays); the price elasticity $e$; the target RevPAR. \emph{Computation:} the constant-elasticity demand response $\text{occ}(\text{ADR}) = \text{occ}_0 \cdot (\text{ADR}/\text{ADR}_0)^{e}$ induces $\text{RevPAR}(\text{ADR}) = \text{ADR} \cdot \text{occ}(\text{ADR})$; a root-finding solver (Brent's method) inverts this curve to find the minimum ADR that achieves the target --- well posed for $-1 < e < 0$, the range in which a rate increase still raises RevPAR. \emph{Output:} the required ADR, the occupancy at that point, and a tornado chart showing how the answer moves as each parameter varies. Its certainty class is \emph{uncertainty} in a precise sense: the dataset contains no independent price variation, so the elasticity cannot be estimated and must be set by the user as an explicit, visible assumption. The model therefore implements the goal-seeking mode directly --- ``\emph{calculates the values of the inputs necessary to achieve a desired level of an output (goal)}''~\cite{turban2011} --- and the tornado implements sensitivity analysis, which ``\emph{attempts to assess the impact of a change in the input data or parameters on the proposed solution}''.
+\emph{Business question:} what nightly ADR is needed to reach a target RevPAR in a given month of year? \emph{Input:} the baseline occupancy and ADR of the month (from the warehouse: month-of-year averages over realised stays); the price elasticity $e$; the target RevPAR. \emph{Computation:} the constant-elasticity demand response $\text{occ}(\text{ADR}) = \text{occ}_0 \cdot (\text{ADR}/\text{ADR}_0)^{e}$ induces $\text{RevPAR}(\text{ADR}) = \text{ADR} \cdot \text{occ}(\text{ADR})$; a root-finding solver (Brent's method) inverts this curve to find the minimum ADR that achieves the target --- well posed for $-1 < e < 0$, the range in which a rate increase still raises RevPAR. \emph{Output:} the required ADR, the occupancy at that point, and one-way sensitivity curves showing how the answer moves as each parameter varies over a fixed band. Its certainty class is \emph{uncertainty} in a precise sense: the dataset contains no independent price variation, so the elasticity cannot be estimated and must be set by the user as an explicit, visible assumption. The model therefore implements the goal-seeking mode directly --- ``\emph{calculates the values of the inputs necessary to achieve a desired level of an output (goal)}''~\cite{turban2011} --- and the one-way sensitivity curves implement sensitivity analysis, which ``\emph{attempts to assess the impact of a change in the input data or parameters on the proposed solution}''.
 
 \begin{table}[H]
 \centering
@@ -297,7 +297,7 @@ Decision & $\mathrm{ADR}$: nightly average daily rate & decision \\
 Uncontrollable (random) & $e$: price elasticity of demand (value genuinely unknown --- no price variation in the data) & chance \\
 Uncontrollable (parameter) & $\mathrm{occ}_0, \mathrm{ADR}_0$: month-of-year baselines (from the warehouse); target RevPAR & --- (functions) \\
 Intermediate & $\mathrm{occ}(\mathrm{ADR}) = \mathrm{occ}_0 (\mathrm{ADR}/\mathrm{ADR}_0)^{e}$: demand response & chance \\
-Result & achieved $\mathrm{RevPAR}(\mathrm{ADR}) = \mathrm{ADR} \cdot \mathrm{occ}(\mathrm{ADR})$; the required ADR (goal seeking); tornado sensitivities & value \\
+Result & achieved $\mathrm{RevPAR}(\mathrm{ADR}) = \mathrm{ADR} \cdot \mathrm{occ}(\mathrm{ADR})$; the required ADR (goal seeking); one-way sensitivity curves & value \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -314,7 +314,7 @@ Result & achieved $\mathrm{RevPAR}(\mathrm{ADR}) = \mathrm{ADR} \cdot \mathrm{oc
 \draw[idar] (o) -- (v);
 \draw[idar] (a) to[bend left=16] (v);
 \end{tikzpicture}
-\caption{M5 influence diagram. The elasticity $e$ is a chance node --- its value is genuinely unknown, which is precisely why M5 is classed under uncertainty rather than risk. Goal seeking inverts the value function: find the $\mathrm{ADR}$ with $\mathrm{RevPAR}(\mathrm{ADR}) = \text{target}$; the tornado varies $e$, $\mathrm{occ}_0$, $\mathrm{ADR}_0$, and the target by $\pm 20\%$.}
+\caption{M5 influence diagram. The elasticity $e$ is a chance node --- its value is genuinely unknown, which is precisely why M5 is classed under uncertainty rather than risk. Goal seeking inverts the value function: find the $\mathrm{ADR}$ with $\mathrm{RevPAR}(\mathrm{ADR}) = \text{target}$; the one-way sensitivity varies $e$, $\mathrm{occ}_0$, $\mathrm{ADR}_0$, and the target by $\pm 20\%$.}
 \label{fig:id-m5}
 \end{figure}
 
@@ -360,7 +360,7 @@ The models compose exactly as the theory describes model integration --- ``\emph
 \end{figure}
 
 \paragraph{The three analysis modes.}
-The interactive layer exposes all three analysis modes the theory defines~\cite{turban2011}: \emph{what-if analysis} (``\emph{what will happen to the solution if an input variable, an assumption, or a parameter value is changed?}'') --- every model parameter is overridable at run time, and the resulting KPIs recompute immediately; \emph{sensitivity analysis} --- M5's tornado chart varies each parameter and ranks their impact; and \emph{goal seeking} --- M5 itself. M4's Monte Carlo verification adds \emph{probabilistic simulation} --- ``\emph{a technique for conducting experiments (e.g., what-if analyses) with a computer on a model}''~\cite{turban2011} --- which is descriptive rather than normative: it does not choose $B^{*}$, it validates the choice.
+The interactive layer exposes all three analysis modes the theory defines~\cite{turban2011}: \emph{what-if analysis} (``\emph{what will happen to the solution if an input variable, an assumption, or a parameter value is changed?}'') --- every model parameter is overridable at run time, and the resulting KPIs recompute immediately; \emph{sensitivity analysis} --- M5's one-way sensitivity curves vary each parameter over a $\pm 20\%$ band and plot the resulting answer; and \emph{goal seeking} --- M5 itself. M4's Monte Carlo verification adds \emph{probabilistic simulation} --- ``\emph{a technique for conducting experiments (e.g., what-if analyses) with a computer on a model}''~\cite{turban2011} --- which is descriptive rather than normative: it does not choose $B^{*}$, it validates the choice.
 
 \paragraph{What we deliberately do not use.}
 Search methods (blind or heuristic) are unnecessary because every model has an analytical solution or a standard solver; multicriteria methods such as AHP are not needed because the goals reduce to one primary metric (RevPAR) plus a constraint; and no model attempts to automate judgment --- the semistructured portion of the decisions stays with the manager, as Section~2.3 argued.
