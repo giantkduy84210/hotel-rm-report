@@ -99,7 +99,7 @@ Two simple baselines are run on the same series for comparison: repeat last week
 \midrule
 Decision & --- (a predictive model informs decisions; it makes none) & --- \\
 Uncontrollable (random) & $y_t$: realised nightly rooms sold, $t = 1,\ldots,T$ & chance \\
-Uncontrollable (parameter) & $\alpha, \beta, \gamma \in (0,1)$: smoothing constants (estimated in the fitting step); $s = 7$: period length of the weekly cycle; $h$: forecast horizon (set on the Forecast screen; the method is the backtest winner) & --- (functions) \\
+Uncontrollable (parameter) & $\alpha, \beta, \gamma \in (0,1)$: smoothing constants (estimated in the fitting step); $s = 7$: period length of the weekly cycle; $h$: forecast horizon (set on the Forecast screen; the method is the backtest winner) & not drawn \\
 Intermediate & $L_t$ level, $b_t$ trend, $S_t$ periodic index \eqref{eq:m1level}--\eqref{eq:m1periodic} & value \\
 Result & $\hat{y}_{T+h}$ forecast per future date \eqref{eq:m1forecast}; backtest errors (MAE, RMSE, WAPE) & value \\
 \bottomrule
@@ -170,7 +170,7 @@ r_{\min} = \max\!\Bigl(0,\; \frac{\sum_{d} p_d\,\ell_d}{u\,n} + c - s\Bigr).
 \midrule
 Decision & the rate to quote and the rooms to give $g \le G$ (negotiated; M2 supplies $r_{\min}$ and the largest worthwhile $g$) & decision \\
 Uncontrollable (random) & $D_d \sim N(\mu_d, \sigma^2)$: individual demand on night $d$; $\hat{y}_d$: M1's forecast for that night, observed before the quote & chance \\
-Uncontrollable (parameter) & $p_d$: month's mean individual rate; $C$: capacity; $a_h$: group pickup share at lead time $h$; $G, n, p_L$: the request; $s, c$: extra spend and servicing cost & --- (functions) \\
+Uncontrollable (parameter) & $p_d$: month's mean individual rate; $C$: capacity; $a_h$: group pickup share at lead time $h$; $G, n, p_L$: the request; $s, c$: extra spend and servicing cost & not drawn \\
 Intermediate & $u = G\,a_h$: rooms the group uses; $\ell_d$: displaced individual rooms \eqref{eq:m2lost}; $r_d$: the night's own floor & value \\
 Result & $r_{\min}$ \eqref{eq:m2floor}; largest discount; decisive night; rooms worth giving at $p_L$ & value \\
 \bottomrule
@@ -259,7 +259,7 @@ Technology coefficients & $u_g = G_g a_g$: rooms group $g$ uses on each of its n
 \midrule
 Decision & $z_g \in \{0,1\}$: put group $g$ first & decision \\
 Uncontrollable (random) & $D_d \sim N(\mu_d, \sigma^2)$: individual demand on night $d$, from M1's forecast & chance \\
-Uncontrollable (parameter) & $C$, $K_t$; $p_d$: month's individual rate; $R_g, G_g, n_g, t_g$: the offers; $a_g$: group pickup share & --- (functions) \\
+Uncontrollable (parameter) & $C$, $K_t$; $p_d$: month's individual rate; $R_g, G_g, n_g, t_g$: the offers; $a_g$: group pickup share & not drawn \\
 Intermediate & $U_d$: group rooms on night $d$; $f_d(U_d)$: expected individual rooms; $p_d P(D_d > C-U_d)$: value of one room & value \\
 Result & $Z^{*}$: expected revenue of the week; the groups put first; $X_g$: lowest worthwhile rate for every other group & value \\
 \bottomrule
@@ -315,7 +315,7 @@ found by an exact binomial scan and cross-checked by Monte Carlo simulation with
 \midrule
 Decision & $B$: booking limit (equivalently, overbooking level $B - C$) & decision \\
 Uncontrollable (random) & $S \sim \mathrm{Binomial}(B, p)$: arrivals (guests who actually come) & chance \\
-Uncontrollable (parameter) & $p$: month-of-year arrival share at cut-off $h$; $C$: capacity; $r$: room revenue; $c_w$: walk cost (default $1.5\times$ ADR; the multiple and the cut-off $h$ are set on the screen) & --- (functions) \\
+Uncontrollable (parameter) & $p$: month-of-year arrival share at cut-off $h$; $C$: capacity; $r$: room revenue; $c_w$: walk cost (default $1.5\times$ ADR; the multiple and the cut-off $h$ are set on the screen) & not drawn \\
 Intermediate & $O = \min(S, C)$: occupied rooms; $W = (S - C)^{+}$: walked guests & value \\
 Result & $\pi(B)$: expected profit; $B^{*}$; $P(\text{walk} \geq 1)$; $\mathrm{E}[\text{walks}]$ & value \\
 \bottomrule
@@ -357,7 +357,7 @@ Result & $\pi(B)$: expected profit; $B^{*}$; $P(\text{walk} \geq 1)$; $\mathrm{E
 \midrule
 Decision & $\mathrm{ADR}$: nightly average daily rate & decision \\
 Uncontrollable (random) & $e$: price elasticity of demand (value genuinely unknown --- no price variation in the data; the user picks one of three reactions and the other two are shown beside it) & chance \\
-Uncontrollable (parameter) & $\mathrm{occ}_0, \mathrm{ADR}_0$: month-of-year baselines (from the warehouse); target RevPAR (typed in as a rise on last year; goal seeking fixes this value and solves for the decision) & --- (functions) \\
+Uncontrollable (parameter) & $\mathrm{occ}_0, \mathrm{ADR}_0$: month-of-year baselines (from the warehouse); target RevPAR (typed in as a rise on last year; goal seeking fixes this value and solves for the decision) & not drawn \\
 Intermediate & $\mathrm{occ}(\mathrm{ADR}) = \mathrm{occ}_0 (\mathrm{ADR}/\mathrm{ADR}_0)^{e}$: demand response & value \\
 Result & achieved $\mathrm{RevPAR}(\mathrm{ADR}) = \mathrm{ADR} \cdot \mathrm{occ}(\mathrm{ADR})$; the required ADR (goal seeking) under each of the three reactions; the month's record rate for comparison & value \\
 \bottomrule
