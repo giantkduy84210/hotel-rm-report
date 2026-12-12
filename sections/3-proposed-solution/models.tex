@@ -402,13 +402,13 @@ Result & achieved $\mathrm{RevPAR}(\mathrm{ADR}) = \mathrm{ADR} \cdot \mathrm{oc
 \centering
 \begin{tikzpicture}
 \node[iddec] (a) at (0,0) {nightly rate $\mathrm{ADR}$};
-\node[idchance] (e) at (3.0,1.05) {elasticity $e$\\ (uncertain)};
-\node[idval] (o) at (3.0,-1.05) {demand response\\ $\mathrm{occ}(\mathrm{ADR})$};
+\node[idchance] (e) at (3.0,-2.9) {elasticity $e$\\ (uncertain)};
+\node[idval] (o) at (3.0,-1.4) {demand response\\ $\mathrm{occ}(\mathrm{ADR})$};
 \node[idval] (v) at (6.1,0) {achieved RevPAR\\ $= \mathrm{ADR} \cdot \mathrm{occ}(\mathrm{ADR})$};
 \draw[idar] (e) -- (o);
 \draw[idar] (a) -- (o);
 \draw[idar] (o) -- (v);
-\draw[idar] (a) to[bend left=16] (v);
+\draw[idar] (a) -- (v);
 \end{tikzpicture}
 \caption[M5 influence diagram]{M5 influence diagram. The elasticity $e$ is a chance node --- its value is genuinely unknown, which is precisely why M5 is classed under uncertainty rather than risk. Goal seeking inverts the value function: find the $\mathrm{ADR}$ with $\mathrm{RevPAR}(\mathrm{ADR}) = \text{target}$; the three price reactions are the sensitivity shown to the user.}
 \label{fig:id-m5}
