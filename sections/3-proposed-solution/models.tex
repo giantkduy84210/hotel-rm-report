@@ -343,9 +343,25 @@ Result & $\pi(B)$: expected profit; $B^{*}$; $P(\text{walk} \geq 1)$; $\mathrm{E
 \paragraph{M5 --- rate for a month by goal seeking (static, uncertainty; what-if and sensitivity by formula).}
 
 \leavevmode\par\smallskip\noindent\textbf{Business question.}\enspace What average rate reaches a revenue-per-room goal in a coming month? 
-\par\smallskip\noindent\textbf{Input.}\enspace The month's occupancy and average rate in the most recent year (from the warehouse); the goal, as a rise on that year's revenue per available room; and the guests' price reaction, asked as one of three levels --- a little, as usual, a lot --- which set the price elasticity $e$ to $-0.3$, $-0.5$ or $-0.8$. 
+\par\smallskip\noindent\textbf{Input.}
+\begin{itemize}\itemsep0pt
+\item \emph{The month's occupancy and average rate} in the most recent year, from the warehouse.
+\item \emph{The goal}, as a rise on that year's revenue per available room.
+\item \emph{The guests' price reaction}, one of three levels (a little, as usual, a lot), which set the price elasticity $e$ to $-0.3$, $-0.5$ or $-0.8$.
+\end{itemize}
 \par\smallskip\noindent\textbf{Computation.}\enspace The constant-elasticity demand response $\text{occ}(\text{ADR}) = \min\bigl(1, \text{occ}_0 \cdot (\text{ADR}/\text{ADR}_0)^{e}\bigr)$ induces $\text{RevPAR}(\text{ADR}) = \text{ADR} \cdot \text{occ}(\text{ADR})$; a root-finding solver (Brent's method) inverts this curve to find the minimum rate that achieves the goal --- well posed for $-1 < e < 0$, the range in which a rate increase still raises revenue per room. 
-\par\smallskip\noindent\textbf{Output.}\enspace The rate needed and the occupancy at that rate, for the chosen reaction and for the other two; the highest average rate the month has ever reached and the largest yearly rise seen, so the answer can be judged against what the hotel has done; and, when the goal cannot be reached by raising the rate, a reason in plain words. Its certainty class is \emph{uncertainty} in a precise sense: the dataset contains no independent price variation, so the elasticity cannot be estimated and must be chosen by the user as an explicit, visible assumption. The model implements the goal-seeking mode directly --- ``\emph{calculates the values of the inputs necessary to achieve a desired level of an output (goal)}''~\cite{turban2011} --- and showing the answer under all three reactions side by side implements sensitivity analysis, which ``\emph{attempts to assess the impact of a change in the input data or parameters on the proposed solution}''.
+\par\smallskip\noindent\textbf{Output.}
+\begin{itemize}\itemsep0pt
+\item \emph{The rate needed and the occupancy at that rate}, for the chosen reaction and for the other two.
+\item \emph{What the property has done before}: the highest average rate the month has ever reached and the largest yearly rise seen, so the answer can be judged against it.
+\item \emph{A reason in plain words} when the goal cannot be reached by raising the rate.
+\end{itemize}
+\par\smallskip\noindent\textbf{Basis.}
+\begin{itemize}\itemsep0pt
+\item \emph{Why uncertainty.} The dataset contains no independent price variation, so the elasticity cannot be estimated and must be chosen by the user as an explicit, visible assumption.
+\item \emph{Goal seeking.} The model calculates ``\emph{the values of the inputs necessary to achieve a desired level of an output (goal)}''~\cite{turban2011}.
+\item \emph{Sensitivity analysis.} Showing the answer under all three reactions side by side assesses ``\emph{the impact of a change in the input data or parameters on the proposed solution}''~\cite{turban2011}.
+\end{itemize}
 
 \begin{table}[H]
 \centering
