@@ -5,35 +5,13 @@ The proposed system follows the classical four-component DSS architecture of Tur
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[font=\small,
-  sysbox/.append style={minimum width=4.3cm, minimum height=1.7cm, text width=4.1cm, inner sep=3pt},
-  role/.style={rectangle, draw=teal!70!black, thick, rounded corners=3pt, fill=white, align=center, minimum width=3cm, minimum height=1cm},
-  src/.style={rectangle, draw=black!70, thick, rounded corners=3pt, fill=black!75, text=white, align=center, minimum width=3cm, minimum height=1.2cm},
-  lbl/.style={font=\footnotesize, fill=white, inner sep=1pt}]
-  \node[src] (src) {Source data\\ \footnotesize (Antonio et al.)};
-  \node[sysbox] (dw) [right=1.5cm of src] {\textbf{Data warehouse}\\ \footnotesize pandas ETL with six quality gates; DuckDB star schema; SQL KPIs};
-  \node[sysbox] (mb) [right=1.7cm of dw] {\textbf{Model base (MBMS)}\\ \footnotesize M1--M5 behind one \texttt{run\_model()}; \texttt{fact\_scenario\_run}};
-  \node[sysbox] (ui) [below=2.2cm of dw] {\textbf{User interface}\\ \footnotesize Next.js web app over a FastAPI service; sign-in, one app per role};
-  \node[sysbox] (ks) [below=2.2cm of mb] {\textbf{Knowledge support}\\ \footnotesize \texttt{model\_catalog}: purpose, assumptions, limits};
-  \node[role] (rm) [below left=0.2cm and 1.0cm of ui, xshift=-1.1cm, yshift=0.6cm] {Revenue manager\\ \footnotesize plan the month, groups};
-  \node[role] (op) [below=0.45cm of rm] {Director of rooms\\ \footnotesize quote, coming nights};
-
-  \draw[arrow] (src) -- node[lbl, above=1pt, fill=none]{ETL} (dw);
-  \draw[arrow] ([yshift=3.5mm]dw.east) -- node[lbl, above=1pt, fill=none]{inputs} ([yshift=3.5mm]mb.west);
-  \draw[arrow] ([yshift=-3.5mm]mb.west) -- node[lbl, below=1pt, fill=none]{run log} ([yshift=-3.5mm]dw.east);
-  \draw[arrow] (dw.south) -- node[lbl, right=2pt, align=left, fill=none]{KPIs, OLAP\\ \scriptsize read-only, via API} (ui.north);
-  \draw[arrow, <->] ([xshift=-6mm]mb.south) -- ++(0,-0.0) -- ([xshift=-6mm]mb.south |- ui.north) -- node[lbl, above, sloped, fill=none]{request / result} ([xshift=1.3cm]ui.north);
-  \draw[arrow, <->] ([xshift=6mm]mb.south) -- node[lbl, right=2pt, fill=none]{register / read} ([xshift=6mm]ks.north);
-  \draw[arrow] (ks.west) -- node[lbl, above=1pt, align=center, fill=none]{assumptions,\\ limits} (ui.east);
-  \draw[arrow, <->] (rm.east) -- ([yshift=3mm]ui.west);
-  \draw[arrow, <->] (op.east) -- ([yshift=-3mm]ui.west);
-\end{tikzpicture}
-\caption[Overall architecture of the proposed DSS]{Overall architecture of the proposed DSS. Arrows show the data and control flow; the two-way arrows are request and result exchanges. The user interface reads the warehouse and the model catalog but writes nothing to them: every run is logged by the model base.}
+\includegraphics[width=\textwidth]{figures/3-solution/architecture.pdf}
+\caption[Overall architecture of the proposed DSS]{Overall architecture of the proposed DSS. Arrows show how data moves between the components, not the order of steps. A one-headed arrow carries data one way; a double-headed arrow is one exchange, labeled with what goes in each direction. The user interface reads the warehouse and the model catalog but writes nothing to them: every run is logged by the model base.}
 \label{fig:architecture}
 \end{figure}
 
 \paragraph{Data management subsystem.}
-The foundation is a Kimball-style data warehouse built with DuckDB from the booking dataset of Antonio et al.~\cite{antonio2019}. A separate warehouse is necessary because the operational source behaves like an online transaction processing (OLTP) system: it records individual booking transactions as they occur and is not organised to answer analytical questions such as ``\emph{how did the resort's August occupancy and ADR evolve by market segment over two years?}''. The data warehouse, by contrast, \emph{remembers}: it integrates and reorganises historical transactions into the dimensional star schema of Section~3.2, whose facts can be rolled up, drilled down, sliced, and diced along the analytical dimensions. The extract--transform--load (ETL) pipeline cleans the source records, conforms them into the dimensions, and asserts referential integrity and reconciliation totals before the warehouse is accepted~\cite{kimball2013,hoffer2016}.
+The foundation is a Kimball-style data warehouse built with DuckDB from the booking dataset of Antonio et al.~\cite{antonio2019}. A separate warehouse is necessary because the operational source behaves like an online transaction processing (OLTP) system: it records individual booking transactions as they occur and is not organised to answer analytical questions such as ``\emph{how did the resort's August occupancy and ADR evolve by market segment over two years?}''. The data warehouse, by contrast, \emph{remembers}: it integrates and reorganises historical transactions into the dimensional star schema of Section~3.2, whose facts can be rolled up, drilled down, sliced, and diced along the analytical dimensions. The extract--transform--load (ETL) pipeline checks the source files, cleans the records and conforms them into the dimensions in a staging area, and asserts referential integrity and reconciliation totals there; only data that passes is loaded into the warehouse~\cite{kimball2013,hoffer2016}.
 
 \paragraph{Model management subsystem.}
 The model base contains the five quantitative models of Section~3.3: demand forecasting (M1), the group quote (M2), week allocation by mixed-integer programming (M3), booking limits (M4), and the rate for a revenue goal by goal seeking (M5). Turban et al. characterise the model management software as a module with capabilities analogous to those of a DBMS, but applied to models rather than to data~\cite{turban2011}. We take this analogy literally and implement the model base itself as \emph{database tables}: a \texttt{model\_catalog} that stores each model's metadata (purpose, variable roles, assumptions, limitations) and a \texttt{fact\_scenario\_run} table that records every execution. This design is the subject of Section~3.4.

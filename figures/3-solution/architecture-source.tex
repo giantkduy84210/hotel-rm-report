@@ -1,0 +1,48 @@
+% Architecture figure shared by the report and the slides.
+% Build: pdflatex architecture.tex, then crop to the drawing (crop.py), then copy architecture.pdf to the report (figures/3-solution/) and the slides (figs/).
+\documentclass{article}
+\usepackage[paperwidth=30cm,paperheight=20cm,margin=3cm]{geometry}
+\pagestyle{empty}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, calc}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{BKTemplate}{rgb}{0.11765, 0.30588, 0.47451}
+\definecolor{BKDark}{HTML}{0D2B45}
+\definecolor{BKLight}{HTML}{2A6BA5}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{9}{11}\selectfont,
+  sys/.style={draw=BKTemplate, thick, rounded corners=7pt, top color=BKLight!14, bottom color=white, align=center, text width=4.0cm, minimum height=2.3cm, inner sep=4pt},
+  src/.style={draw=BKDark, thick, rounded corners=4pt, fill=BKDark, text=white, align=center, minimum width=3.1cm, minimum height=1.3cm, font=\fontsize{9}{11}\selectfont\bfseries},
+  role/.style={draw=BKTemplate, thick, rounded corners=4pt, fill=white, align=center, minimum width=3.4cm, minimum height=1.1cm, font=\fontsize{9}{11}\selectfont\bfseries, text=BKTemplate},
+  ar/.style={-{Stealth[length=2.2mm]}, BKLight, thick},
+  dar/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, BKLight, thick},
+  lab/.style={font=\fontsize{9}{11}\selectfont, text=BKDark, align=center, inner sep=1.5pt}]
+\newcommand{\ttl}[1]{{\fontsize{10.5}{12}\selectfont\bfseries\color{BKTemplate}#1}}
+\newcommand{\sub}[1]{{\fontsize{9}{11}\selectfont\color{BKDark}#1}}
+
+% nodes on a grid: three columns, two rows
+\node[src] (src) at (0,0) {Source data};
+\node[sys] (dw) at (5.1,0) {\ttl{Data Warehouse}\\[2pt]\sub{pandas ETL, six quality\\ gates; DuckDB star\\ schema, SQL KPIs}};
+\node[sys] (mb) at (11.4,0) {\ttl{Model Base (MBMS)}\\[2pt]\sub{five models behind one\\ \texttt{run\_model()};\\ statsmodels, SciPy, PuLP/CBC}};
+\node[sys] (ui) at (5.1,-4.9) {\ttl{User Interface}\\[2pt]\sub{Next.js app over a FastAPI service\\ sign-in, one app per role}};
+\node[sys] (ks) at (11.4,-4.9) {\ttl{Knowledge Support}\\[2pt]\sub{model catalog: purpose,\\ assumptions, limits}};
+\node[role] (rm) at (0,-4.25) {Revenue manager\\[-1pt]{\fontsize{9}{11}\selectfont\mdseries plans the month}};
+\node[role] (op) at (0,-5.55) {Director of rooms\\[-1pt]{\fontsize{9}{11}\selectfont\mdseries quotes, coming nights}};
+
+% flows: an arrow is data moving from its tail to its head; a double-headed arrow is one exchange,
+% labelled forward / backward; every label is a verb
+\draw[ar] (src.east) -- node[lab, above=1pt] {extracts,\\ checks,\\ loads} (dw.west);
+\draw[dar] (dw.east) -- node[lab, above=1pt] {feeds history /\\ logs runs} (mb.west);
+\draw[dar] (dw.south) -- node[lab, left=3pt] {asks KPIs and OLAP /\\ answers (read-only)} (ui.north);
+\coordinate (ea) at ($(ui.north)+(1.3,0)$);
+\coordinate (eb) at ($(mb.south)+(-1.3,0)$);
+\draw[dar] (ea) -- (ea |- 0,-2.45) -- (eb |- 0,-2.45) -- (eb);
+\node[lab, above=0pt] at ($(ea |- 0,-2.45)!0.5!(eb |- 0,-2.45)$) {requests a run /\\ returns result};
+\draw[dar] (mb.south) -- node[lab, right=3pt] {registers /\\ reads} (ks.north);
+\draw[ar] (ks.west) -- node[lab, above=1pt] {shows\\ limits} (ui.east);
+\draw[dar] (rm.east) -- (rm.east -| ui.west);
+\draw[dar] (op.east) -- (op.east -| ui.west);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,90 @@
+% Star schema figures shared by the report and the slides (two pages: Star 1, Star 2).
+% Build: pdflatex star_schema.tex, then python3 crop_pages.py star_schema.pdf star-schema-1 star-schema-2
+% Every foreign-key row of a fact is joined to the primary-key row of its dimension:
+% arrow from the fact row to the key row (no cardinality symbols).
+% Columns are the real columns of the warehouse. The report calls the hotel dimension "property"
+% (dim_hotel / HotelKey in the code).
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{tikz}
+\usetikzlibrary{calc, arrows.meta}
+\usepackage[paperwidth=34cm,paperheight=30cm,margin=2cm]{geometry}
+\pagestyle{empty}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{BKTemplate}{rgb}{0.11765, 0.30588, 0.47451}
+\definecolor{BKDark}{HTML}{0D2B45}
+\definecolor{BKLight}{HTML}{2A6BA5}
+\definecolor{AccentGold}{HTML}{E8A838}
+\begin{document}
+\newcommand{\rh}{0.46}  % row height in cm
+\tikzset{
+  row/.style={rectangle, draw=none, anchor=north west, inner sep=2pt, minimum height=\rh cm, text height=1.9ex, text depth=0.5ex, font=\fontsize{9}{10.8}\selectfont, align=left},
+  drow/.style={row, fill=AccentGold!12},
+  frow/.style={row, fill=BKLight!8},
+  dhdr/.style={row, fill=AccentGold!70, font=\fontsize{9}{10.8}\selectfont\bfseries},
+  fhdr/.style={row, fill=BKLight!75, text=white, font=\fontsize{9}{10.8}\selectfont\bfseries},
+  line/.style={BKDark!75, thick}, arr/.style={BKDark!75, thick, -{Stealth[length=2.2mm]}}}
+\newcommand{\key}[1]{\underline{\textbf{#1}}}
+% \tbl{name}{x}{y of top-left}{width in cm}{header style}{row style}{title}{one {field} per row, comma-separated}
+\newcommand{\tbl}[8]{%
+  \node[#5, minimum width=#4 cm, text width=#4 cm - 4pt] (#1-0) at (#2,#3) {#7};
+  \foreach \t [count=\i] in {#8} {%
+    \node[#6, minimum width=#4 cm, text width=#4 cm - 4pt] (#1-\i) at ($(#2,#3)+(0,-\rh*\i)$) {\t}; \xdef\lastrow{\i}}
+  \draw[black!45, thick] (#1-0.north west) rectangle (#1-\lastrow.south east);}
+% crow's foot (many) at point #1, pointing away from the table to the side #2 (-1 left, +1 right)
+\newcommand{\crow}[2]{%
+  \draw[line] ($(#1)+(#2*0.30,0)$) -- ($(#1)+(0,0.13)$);
+  \draw[line] ($(#1)+(#2*0.30,0)$) -- ($(#1)+(0,-0.13)$);
+  \draw[line] ($(#1)+(#2*0.30,0)$) -- (#1);}
+% bar (one) at point #1 on the side #2
+\newcommand{\onebar}[2]{\draw[line] ($(#1)+(#2*0.17,-0.12)$) -- ($(#1)+(#2*0.17,0.12)$);}
+\newcommand{\joinL}[3]{\draw[arr] (#1.west) -- ++(-#3,0) |- (#2.east);}
+\newcommand{\joinR}[3]{\draw[arr] (#1.east) -- ++(#3,0) |- (#2.west);}
+
+% ---------------- Star 1 ----------------
+\begin{tikzpicture}
+% fact (centre)
+\tbl{F}{-2.45}{0}{4.9}{fhdr}{frow}{fact\_room\_night}{%
+  {FK \textbf{DateKey}},{FK \textbf{MarketSegmentKey}},{FK \textbf{DepositTypeKey}},{FK \textbf{PropertyKey}},{FK \textbf{ReservedRoomTypeKey}},{FK \textbf{CustomerTypeKey}},{FK \textbf{DistributionChannelKey}},{DD \textbf{BookingId}},{StayNight},{ADR},{RevenueBooked},{RevenueRealised},{IsCanceled},{BookingStatus},{LeadTime},{Adults},{Children},{Babies},{ArrivalDateKey},{BookingDateKey},{CancelDateKey}}
+% left dimensions
+\tbl{D}{-7.7}{0.46}{3.5}{dhdr}{drow}{dim\_date}{%
+  {\key{DateKey}},{Date},{Year},{Quarter},{Month},{MonthName},{Day},{DayOfWeek},{DayName},{WeekOfYear},{IsWeekend},{HolidayName},{IsHoliday},{InModelWindow}}
+\tbl{M}{-7.7}{-7.0}{3.5}{dhdr}{drow}{dim\_market\_segment}{%
+  {\key{MarketSegmentKey}},{MarketSegment},{SegmentGroup},{IsGroup}}
+\tbl{P}{-7.7}{-9.7}{3.5}{dhdr}{drow}{dim\_deposit\_type}{%
+  {\key{DepositTypeKey}},{DepositType}}
+% right dimensions
+\tbl{H}{3.65}{-1.38}{4.9}{dhdr}{drow}{dim\_property}{%
+  {\key{PropertyKey}},{PropertyCode},{PropertyName},{City},{CapacityEstimate},{CapacityBasis},{WarmupEnd}}
+\tbl{R}{3.65}{-5.5}{4.9}{dhdr}{drow}{dim\_room\_type}{%
+  {\key{RoomTypeKey}},{ReservedRoomType}}
+\tbl{C}{3.65}{-7.28}{4.9}{dhdr}{drow}{dim\_customer\_type}{%
+  {\key{CustomerTypeKey}},{CustomerType}}
+\tbl{V}{3.65}{-9.06}{4.9}{dhdr}{drow}{dim\_channel}{%
+  {\key{DistributionChannelKey}},{DistributionChannel}}
+% joins: foreign key row -> primary key row
+\joinL{F-1}{D-1}{0.5}
+\joinL{F-2}{M-1}{0.9}
+\joinL{F-3}{P-1}{0.5}
+\joinR{F-4}{H-1}{0.3}
+\joinR{F-5}{R-1}{0.9}
+\joinR{F-6}{C-1}{0.6}
+\joinR{F-7}{V-1}{0.3}
+\end{tikzpicture}
+\newpage
+% ---------------- Star 2 ----------------
+\begin{tikzpicture}
+\tbl{F}{-2.45}{0}{4.9}{fhdr}{frow}{fact\_daily\_occupancy}{%
+  {FK \textbf{DateKey}},{FK \textbf{PropertyKey}},{FK \textbf{RoomTypeKey}},{RoomsSold},{Capacity},{PropertyCode},{StayDate},{ReservedRoomType}}
+\tbl{D}{-7.7}{0.46}{3.5}{dhdr}{drow}{dim\_date}{%
+  {\key{DateKey}},{Date},{Year},{Quarter},{Month},{MonthName},{Day},{DayOfWeek},{DayName},{WeekOfYear},{IsWeekend},{HolidayName},{IsHoliday},{InModelWindow}}
+\tbl{H}{3.65}{-0.46}{4.9}{dhdr}{drow}{dim\_property}{%
+  {\key{PropertyKey}},{PropertyCode},{PropertyName},{City},{CapacityEstimate},{CapacityBasis},{WarmupEnd}}
+\tbl{R}{3.65}{-4.6}{4.9}{dhdr}{drow}{dim\_room\_type}{%
+  {\key{RoomTypeKey}},{ReservedRoomType}}
+\joinL{F-1}{D-1}{0.5}
+\joinR{F-2}{H-1}{0.5}
+\joinR{F-3}{R-1}{0.5}
+\end{tikzpicture}
+\end{document}
