@@ -1,5 +1,6 @@
 \subsection{Star Schema Design}
 
+\subsubsection{The design process and the two stars}
 \paragraph{Kimball's four-step dimensional design process.}
 The warehouse follows the four-step design process of Kimball and Ross~\cite{kimball2013}: select the business process, declare the grain, choose the dimensions, and identify the facts. We apply the steps in order because each one constrains the next.
 
@@ -34,6 +35,7 @@ The design contains two fact tables at two grains, each appropriate to its analy
 \label{fig:star2}
 \end{figure}
 
+\subsubsection{Measures and data corrections}
 \paragraph{Semi-additive measures and ratio facts.}
 The stored measures follow the dimensional modelling rule that facts must be additive wherever possible~\cite{kimball2013}. Rooms sold and realised revenue are fully additive; the room \emph{rate} is deliberately \emph{not} stored as an additive fact, because summing a rate across nights is meaningless---it is non-additive --- a price, like Kimball's standard-price example, that only has meaning per night. The three KPIs are therefore stored as base measures and computed at query time as ratios of sums: $\text{ADR} = \sum \text{revenue} / \sum \text{room-nights}$, occupancy $= \sum \text{rooms sold} / \sum \text{capacity}$, and $\text{RevPAR} = \sum \text{revenue} / \sum \text{capacity}$. Averaging pre-computed per-row rates (the tempting \texttt{AVG(adr)} shortcut) would weight every booking equally regardless of the number of nights sold, and is a classic dimensional modelling error; the ratio-of-sums form guarantees that each sold room-night contributes exactly once.
 
@@ -46,9 +48,11 @@ Our critical review of the dataset identified three issues that the schema desig
   \item \textbf{The two properties are modelled separately.} H1 (resort, Algarve) and H2 (city, Lisbon) have different demand patterns, month-of-year profiles, and cancellation behaviour---pooling them into one organisation would average away the resort's pronounced summer peak. Every dimension, fact, KPI, and model run is therefore partitioned by \texttt{dim\_property}, and the models of Section~3.3 are fitted and run per property. The dimension has two rows because the data covers two properties of one unnamed group; a third property would add a row, not a table. No chain or brand attribute is stored, because the source does not carry one.
 \end{enumerate}
 
-\paragraph{Audit layer and analytical views.}
+\subsubsection{Audit layer and analytical views}
+
 Around the two facts and seven dimensions sit two supporting layers. An \emph{audit layer} of three back-room tables records every successful ETL build: \texttt{etl\_run} (one row per build), \texttt{dq\_gate\_result} (the observed and expected value of each quality gate) and \texttt{cleaning\_rule} (the rows each rule removed and why), so that the warehouse behind the figures in this report can be identified: which build, how many rows, and which checks it passed. A build that fails a gate loads nothing and leaves only a line in the run log and a failure file. The model-management tables are preserved across rebuilds. A thin layer of \emph{shared analytical views} (booking, daily occupancy, monthly KPIs, month-of-year KPIs) gives the interface and the models one source of truth instead of parallel hand-written queries. The daily view keeps only the canonical analysis window of 793 nights, marked by a flag in the date dimension, so every KPI read through the views uses the same window as the published figures. On the executed build the daily view returns 1{,}586 rows (793 nights $\times$ 2 properties) totalling EUR\,25{,}876{,}257.83 of realised revenue, exactly the sum of \texttt{fact\_daily\_occupancy} over the same window, and the month-of-year view returns 24 rows (2 properties $\times$ 12 months).
 
+\subsubsection{Design choices}
 \paragraph{Why Kimball rather than Inmon.}
 The choice between the two classical architectures follows the project's scope. Inmon's approach~\cite{inmon2005} builds an enterprise-wide, third-normal-form warehouse first and derives data marts from it; Kimball's~\cite{kimball2013} designs dimensional marts directly for the business process. With a single source system and a single business process, and within a one-semester project, the normalised enterprise layer has nothing to integrate: the staging area of our ETL already plays the role of Inmon's integration buffer, and the dimensional model delivers the query performance and readability that interactive what-if analysis needs. The bottom-up Kimball approach is therefore the proportionate choice.
 
