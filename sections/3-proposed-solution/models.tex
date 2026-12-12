@@ -302,7 +302,8 @@ P(S \geq C) \;\geq\; \frac{r}{r + c_w},
 \label{eq:m4ratio}
 \end{equation}
 found by an exact binomial scan and cross-checked by Monte Carlo simulation with reported confidence intervals. 
-\par\smallskip\noindent\textbf{Output.}\enspace $B^{*}$, the overbooking level $B^{*}-C$, the probability of walking at least one guest, and the expected number of walked guests. The critical ratio is the newsvendor structure shared with the first airline overbooking models~\cite{rothstein1971,talluri2004}.
+\par\smallskip\noindent\textbf{Output.}\enspace The booking limit $B^{*}$, the overbooking level $B^{*}-C$, the chance that at least one guest has to be moved to another hotel (``walked''), and the expected number of walked guests.
+\par\smallskip\noindent\textbf{Basis.} The critical ratio is the newsvendor structure shared with the first airline overbooking models~\cite{rothstein1971,talluri2004}.
 
 \begin{table}[H]
 \centering
@@ -313,8 +314,8 @@ found by an exact binomial scan and cross-checked by Monte Carlo simulation with
 \textbf{Role} & \textbf{Symbol and definition} & \textbf{Node} \\
 \midrule
 Decision & $B$: booking limit (equivalently, overbooking level $B - C$) & decision \\
-Uncontrollable (random) & $S \sim \mathrm{Binomial}(B, p)$: arrivals (guests who show up) & chance \\
-Uncontrollable (parameter) & $p$: month-of-year arrival probability at cut-off $h$; $C$: capacity; $r$: room revenue; $c_w$: walk cost (default $1.5\times$ ADR; the multiple and the cut-off $h$ are set on the screen) & --- (functions) \\
+Uncontrollable (random) & $S \sim \mathrm{Binomial}(B, p)$: arrivals (guests who actually come) & chance \\
+Uncontrollable (parameter) & $p$: month-of-year arrival share at cut-off $h$; $C$: capacity; $r$: room revenue; $c_w$: walk cost (default $1.5\times$ ADR; the multiple and the cut-off $h$ are set on the screen) & --- (functions) \\
 Intermediate & $O = \min(S, C)$: occupied rooms; $W = (S - C)^{+}$: walked guests & value \\
 Result & $\pi(B)$: expected profit; $B^{*}$; $P(\text{walk} \geq 1)$; $\mathrm{E}[\text{walks}]$ & value \\
 \bottomrule
