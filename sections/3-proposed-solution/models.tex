@@ -129,7 +129,14 @@ Result & $\hat{y}_{T+h}$ forecast per future date \eqref{eq:m1forecast}; backtes
 \paragraph{M2 --- group quote (static, risk; optimisation via analytic formula).}
 
 \leavevmode\par\smallskip\noindent\textbf{Business question.}\enspace A group asks for $G$ rooms for $n$ nights --- what is the lowest rate worth quoting, and, at the rate the group offers, how many rooms are worth giving? M2 does not accept or reject: the rate is negotiated by people, and the model supplies the numbers to negotiate with. 
-\par\smallskip\noindent\textbf{Input.}\enspace The request (arrival date, $G$, $n$, optionally the offered rate $p_L$, the group's extra spend per room-night $s$ and the cost of servicing a room-night $c$, both zero unless entered); for every night $d$ of the stay the individual (non-group) demand $D_d \sim N(\mu_d, \sigma^2)$, where $\mu_d$ is the property's winning M1 forecast for that night scaled by the month's non-group share and $\sigma$ is that method's pooled backtest error; the mean rate $p_d$ individual guests paid in night $d$'s month; capacity $C$; and the \emph{group pickup share} $a_h$ --- the share of group bookings still on the books $h$ days before arrival that finally arrived, measured at the property (H1: 80.0\% at 37 days, from 3{,}221 group bookings). 
+\par\smallskip\noindent\textbf{Input.}
+\begin{itemize}\itemsep0pt
+\item \emph{The request}: arrival date, $G$ rooms, $n$ nights; optionally the offered rate $p_L$, the group's extra spend per room-night $s$ and the cost of servicing a room-night $c$ (both zero unless entered).
+\item \emph{Individual demand} on each night $d$ of the stay, $D_d \sim N(\mu_d, \sigma^2)$: $\mu_d$ is the property's winning M1 forecast for that night, scaled by the month's non-group share; $\sigma$ is that method's pooled backtest error.
+\item \emph{Individual rate} $p_d$: the mean rate individual guests paid in night $d$'s month.
+\item \emph{Capacity} $C$.
+\item \emph{Group pickup share} $a_h$: the share of group bookings still on the books $h$ days before arrival that finally arrived, measured at the property (H1: 80.0\% at 37 days, from 3{,}221 group bookings).
+\end{itemize}
 \par\smallskip\noindent\textbf{Computation.}\enspace The group is expected to use $u = G\,a_h$ rooms; rooms it gives back are resold to individual guests. For every night the individual rooms the block would displace are
 \begin{equation}
 \ell_d = \mathrm{E}[\min(D_d, C)] - \mathrm{E}[\min(D_d, C-u)],
@@ -142,8 +149,16 @@ the second identity being the normal-loss function. The money those guests would
 r_{\min} = \max\!\Bigl(0,\; \frac{\sum_{d} p_d\,\ell_d}{u\,n} + c - s\Bigr).
 \label{eq:m2floor}
 \end{equation}
-Each night also has its own floor $r_d = p_d\,\ell_d/u + c - s$; the night with the highest $r_d$ is the \emph{decisive night}, the one that sets the quote and the first candidate for moving the dates. At an offered rate $p_L$, the rooms worth giving are the largest $g \le G$ with $\sum_d \bigl[(p_L + s - c)\,g\,a_h - p_d\,(\mathrm{E}[\min(D_d,C)] - \mathrm{E}[\min(D_d,C-g\,a_h)])\bigr] \ge 0$. A stay on which the block displaces less than one individual room per night is a \emph{quiet stay}: the screen then opens the negotiation at the rate individual guests pay and states that any rate above the servicing cost adds revenue. 
-\par\smallskip\noindent\textbf{Output.}\enspace The lowest rate, the largest discount from the individual rate, the decisive night, and the rooms worth giving at the offered rate. Pricing a group by the individual business it displaces, night by night, is the displacement analysis of hotel practice~\cite{morse2016}; the group-discount problem itself is framed in~\cite{schwartz2003}. Littlewood's two-class protection level~\cite{littlewood2005} is the marginal, room-by-room version of the same comparison and is kept in the result for analysts. The individual rate $p_d$ is the month's realised rate, not a published best available rate, which the source does not contain~\cite{oracle2021bar}. The pickup share answers a property of this extract: group room-nights have the lowest kept share of any segment (56.4\% at H1, 32.2\% at H2), so a block cannot be treated as committed revenue; group cancellations arrive early (a median of 62 days before arrival at H1, 95 at H2), which is why the share is measured at the quote's own lead time.
+
+\medskip\noindent Each night also has its own floor $r_d = p_d\,\ell_d/u + c - s$; the night with the highest $r_d$ is the \emph{decisive night}, the one that sets the quote and the first candidate for moving the dates. 
+\medskip\noindent At an offered rate $p_L$, the rooms worth giving are the largest $g \le G$ with $\sum_d \bigl[(p_L + s - c)\,g\,a_h - p_d\,(\mathrm{E}[\min(D_d,C)] - \mathrm{E}[\min(D_d,C-g\,a_h)])\bigr] \ge 0$. A stay on which the block displaces less than one individual room per night is a \emph{quiet stay}: the screen then opens the negotiation at the rate individual guests pay and states that any rate above the servicing cost adds revenue. 
+\par\smallskip\noindent\textbf{Output.}\enspace The lowest rate, the largest discount from the individual rate, the decisive night, and the rooms worth giving at the offered rate.
+\par\smallskip\noindent\textbf{Basis.}
+\begin{itemize}\itemsep0pt
+\item \emph{Method.} Pricing a group by the individual business it displaces, night by night, is the displacement analysis of hotel practice~\cite{morse2016}; the group-discount problem itself is framed in~\cite{schwartz2003}. Littlewood's two-class protection level~\cite{littlewood2005} is the room-by-room version of the same comparison and is kept in the result for analysts.
+\item \emph{Individual rate.} $p_d$ is the month's realised rate, not a published best available rate, which the source does not contain~\cite{oracle2021bar}.
+\item \emph{Pickup share.} Group room-nights have the lowest kept share of any segment (56.4\% at H1, 32.2\% at H2), so a block cannot be treated as committed revenue. Group cancellations arrive early (a median of 62 days before arrival at H1, 95 at H2), which is why the share is measured at the quote's own lead time.
+\end{itemize}
 
 \begin{table}[H]
 \centering
