@@ -6,9 +6,11 @@ The proposed system follows the classical four-component DSS architecture of Tur
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/3-solution/architecture.pdf}
-\caption[Overall architecture of the proposed DSS]{Overall architecture of the proposed DSS. Arrows show how data moves between the components, not the order of steps. A one-headed arrow carries data one way; a double-headed arrow is one exchange, labeled with what goes in each direction. The user interface reads the warehouse and the model catalog but writes nothing to them: every run is logged by the model base.}
+\caption[Overall architecture of the proposed DSS]{Overall architecture of the proposed DSS. Arrows show how data moves between the components.}
 \label{fig:architecture}
 \end{figure}
+
+\noindent In Figure~\ref{fig:architecture} the arrows show how data moves, not the order of steps. A one-headed arrow carries data one way; a double-headed arrow is one exchange, labelled with what goes in each direction. The user interface reads the warehouse and the model catalog but writes nothing to them: every run is logged by the model base.
 
 \paragraph{Data management subsystem.}
 The foundation is a Kimball-style data warehouse built with DuckDB from the booking dataset of Antonio et al.~\cite{antonio2019}. A separate warehouse is necessary because the operational source behaves like an online transaction processing (OLTP) system: it records individual booking transactions as they occur and is not organised to answer analytical questions such as ``\emph{how did the resort's August occupancy and ADR evolve by market segment over two years?}''. The data warehouse, by contrast, \emph{remembers}: it integrates and reorganises historical transactions into the dimensional star schema of Section~3.2, whose facts can be rolled up, drilled down, sliced, and diced along the analytical dimensions. The extract--transform--load (ETL) pipeline checks the source files, cleans the records and conforms them into the dimensions in a staging area, and asserts referential integrity and reconciliation totals there; only data that passes is loaded into the warehouse~\cite{kimball2013,hoffer2016}.

@@ -131,9 +131,12 @@ Result & $\hat{y}_{T+h}$ forecast per future date \eqref{eq:m1forecast}; backtes
 \draw[idar] (b) -- (f);
 \draw[idar] (S) -- (f);
 \end{tikzpicture}
-\caption[M1 influence diagram]{M1 influence diagram. There is no decision node --- a forecasting model informs decisions, it makes none. The realised series conditions the three state components \eqref{eq:m1level}--\eqref{eq:m1periodic}, which combine into the forecast \eqref{eq:m1forecast}; in the chaining of Figure~\ref{fig:chaining}, $\hat{y}_{T+h}$ reaches the decision nodes of M2 and M3 as \emph{informational} arcs.}
+\caption[M1 influence diagram]{M1 influence diagram: the realised series gives the three state components, which combine into the forecast.}
 \label{fig:id-m1}
 \end{figure}
+
+\par\smallskip\noindent\textbf{Reading the diagram.} There is no decision node: a forecasting model informs decisions, it makes none. The realised series conditions the three state components \eqref{eq:m1level}--\eqref{eq:m1periodic}, which combine into the forecast \eqref{eq:m1forecast}. In the chaining of Figure~\ref{fig:chaining}, $\hat{y}_{T+h}$ reaches the decision nodes of M2 and M3 as \emph{informational} arcs.
+
 
 \paragraph{M2 --- group quote (static, risk; optimisation via analytic formula).}
 
@@ -209,9 +212,12 @@ The forecasting method is chosen per property by the rolling backtest (Section~\
 \draw[idar] (l) -- (v);
 \draw[idar] (q) to[bend left=18] (v);
 \end{tikzpicture}
-\caption[M2 influence diagram]{M2 influence diagram. The forecast enters informationally into the quote (dashed: it is known when the rate is set) and conditionally into each night's demand (solid). The displaced rooms are computed per night by \eqref{eq:m2lost}; parameters ($p_d, C, a_h, G, n, p_L, s, c$) belong to the node functions (Table~\ref{tab:m2vars}).}
+\caption[M2 influence diagram]{M2 influence diagram: the forecast enters the quote (dashed) and each night's demand (solid).}
 \label{fig:id-m2}
 \end{figure}
+
+\par\smallskip\noindent\textbf{Reading the diagram.} The dashed arc is informational: the forecast is known when the rate is set. The solid arc is conditional: the forecast shapes each night's demand. The displaced rooms are computed per night by \eqref{eq:m2lost}. The parameters ($p_d, C, a_h, G, n, p_L, s, c$) are not drawn; they belong to the node functions (Table~\ref{tab:m2vars}).
+
 
 \paragraph{M3 --- week allocation (static, risk; optimisation via algorithm).}
 
@@ -295,9 +301,12 @@ Result & $Z^{*}$: expected revenue of the week; the groups put first; $X_g$: low
 \draw[idar] (D.east) -| (Z.south);
 \draw[idar] (z.east) to[bend left=12] (Z.north);
 \end{tikzpicture}
-\caption[M3 influence diagram]{M3 influence diagram. The forecast is information for the choice of groups (dashed) and conditions each night's individual demand (solid). Demand remains random inside the model and is valued in expectation through $f_d$, the quantity M2 uses --- hence the risk classification. The coefficients $C, K_t, p_d, R_g, u_g$ belong to the node functions (Table~\ref{tab:m3vars}).}
+\caption[M3 influence diagram]{M3 influence diagram: the forecast informs the choice of groups (dashed) and conditions each night's demand (solid).}
 \label{fig:id-m3}
 \end{figure}
+
+\par\smallskip\noindent\textbf{Reading the diagram.} Demand remains random inside the model and is valued in expectation through $f_d$, the quantity M2 uses, hence the risk classification. The coefficients $C, K_t, p_d, R_g, u_g$ belong to the node functions (Table~\ref{tab:m3vars}).
+
 
 \paragraph{M4 --- overbooking (static, risk; optimisation via analytic formula, verified by simulation).}
 
@@ -354,9 +363,12 @@ Result & $\pi(B)$: expected profit; $B^{*}$; $P(\text{walk} \geq 1)$; $\mathrm{E
 \draw[idar] (O) -- (pi);
 \draw[idar] (W) -- (pi);
 \end{tikzpicture}
-\caption[M4 influence diagram]{M4 influence diagram. All inputs apart from $B$ are parameters known at decision time (Table~\ref{tab:m4vars}), so there is no informational arc; instead the decision \emph{conditions the distribution itself}: $S \sim \mathrm{Binomial}(B, p)$ depends on how many bookings were accepted. The newsvendor structure is visible in the graph: one decision, one random quantity, two consequences (occupied, walked), one value.}
+\caption[M4 influence diagram]{M4 influence diagram: one decision, one random quantity, two consequences and one value.}
 \label{fig:id-m4}
 \end{figure}
+
+\par\smallskip\noindent\textbf{Reading the diagram.} All inputs apart from $B$ are parameters known at decision time (Table~\ref{tab:m4vars}), so there is no informational arc. Instead the decision \emph{conditions the distribution itself}: $S \sim \mathrm{Binomial}(B, p)$ depends on how many bookings were accepted. The two consequences are occupied rooms and walked guests. This is the newsvendor structure.
+
 
 \paragraph{M5 --- rate for a month by goal seeking (static, uncertainty; what-if and sensitivity by formula).}
 
@@ -410,9 +422,12 @@ Result & achieved $\mathrm{RevPAR}(\mathrm{ADR}) = \mathrm{ADR} \cdot \mathrm{oc
 \draw[idar] (o) -- (v);
 \draw[idar] (a) -- (v);
 \end{tikzpicture}
-\caption[M5 influence diagram]{M5 influence diagram. The elasticity $e$ is a chance node --- its value is genuinely unknown, which is precisely why M5 is classed under uncertainty rather than risk. Goal seeking inverts the value function: find the $\mathrm{ADR}$ with $\mathrm{RevPAR}(\mathrm{ADR}) = \text{target}$; the three price reactions are the sensitivity shown to the user.}
+\caption[M5 influence diagram]{M5 influence diagram: the elasticity is a chance node, and the rate decides the revenue per room.}
 \label{fig:id-m5}
 \end{figure}
+
+\par\smallskip\noindent\textbf{Reading the diagram.} The elasticity $e$ is a chance node because its value is genuinely unknown, which is precisely why M5 is classed under uncertainty rather than risk. Goal seeking inverts the value function: find the $\mathrm{ADR}$ with $\mathrm{RevPAR}(\mathrm{ADR}) = \text{target}$. The three price reactions are the sensitivity shown to the user.
+
 
 \subsubsection{Model chaining and the analysis modes}
 

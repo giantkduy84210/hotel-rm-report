@@ -24,14 +24,14 @@ The design contains two fact tables at two grains, each appropriate to its analy
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/3-solution/star-schema-1.pdf}
-\caption[Star 1: fact\_room\_night]{Star 1: \texttt{fact\_room\_night} at the grain of one booking and one stay night, with its seven dimensions. Each arrow runs from a foreign key of the fact to the primary key of its dimension. \emph{DD} is the degenerate key (the booking number, kept in the fact because it has no table of its own).}
+\caption[Star 1: fact\_room\_night]{Star 1: \texttt{fact\_room\_night} (one booking, one stay night) and its seven dimensions. Arrows run from a foreign key to a primary key; DD is the degenerate key, the booking number.}
 \label{fig:star1}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/3-solution/star-schema-2.pdf}
-\caption[Star 2: fact\_daily\_occupancy]{Star 2: \texttt{fact\_daily\_occupancy}, the daily snapshot per property and room type. It shares three dimensions with Star 1 (date, property, room type), which is what lets the two facts be analysed together.}
+\caption[Star 2: fact\_daily\_occupancy]{Star 2: \texttt{fact\_daily\_occupancy}, the daily snapshot per property and room type.}
 \label{fig:star2}
 \end{figure}
 
