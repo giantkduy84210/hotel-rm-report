@@ -1,7 +1,7 @@
 \subsection{Model Base and Model Catalog}
 
 \paragraph{From data to models.}
-The models are not built on the raw CSV extract but on the warehouse of Section~3.2, which supplies three ingredients. First, \emph{per-night demand with segment detail}: \texttt{fact\_room\_night} gives, for every stay night, the room rate, the segment, and whether the stay occurred --- the basis for demand time series and for the group-versus-non-group split. Second, a \emph{dense capacity snapshot}: \texttt{fact\_daily\_occupancy} gives rooms sold and estimated capacity for every (hotel, date, room type), including nights with zero sales --- the denominator of occupancy and the right-hand side of every capacity constraint. Third, the \emph{booking window}: lead times and reservation-status dates record when each booking was made and, when cancelled, when --- the basis for the cutoff-based show-up probabilities. Each model consumes a specific slice of this foundation; the paragraphs below state exactly what each model takes in, computes, and produces.
+The models are not built on the raw CSV extract but on the warehouse of Section~3.2, which supplies three ingredients. First, \emph{per-night demand with segment detail}: \texttt{fact\_room\_night} gives, for every stay night, the room rate, the segment, and whether the stay occurred --- the basis for demand time series and for the group-versus-non-group split. Second, a \emph{dense capacity snapshot}: \texttt{fact\_daily\_occupancy} gives rooms sold and estimated capacity for every (hotel, date, room type), including nights with zero sales --- the denominator of occupancy and the right-hand side of every capacity constraint. Third, the \emph{booking window}: lead times and reservation-status dates record when each booking was made and, when cancelled, when --- the basis for the cutoff-based arrival probabilities. Each model consumes a specific slice of this foundation; the paragraphs below state exactly what each model takes in, computes, and produces.
 
 \subsubsection{The modelling framework}
 
@@ -45,7 +45,7 @@ Result variable & value node $v \in V$ (rounded rectangle) & the final result of
 \end{table}
 
 \paragraph{Classification axes.}
-Each model is classified on three axes~\cite{turban2011}. A \emph{static} model is solved once for a single decision situation, whereas a \emph{dynamic} model represents a process that evolves over time --- only M1 is dynamic, because demand is a time series whose forecast updates with each new observation. The certainty axis follows the decision conditions: under \emph{certainty}, inputs are taken as given (M3 receives point forecasts from M1, and the randomness is handled upstream); under \emph{risk}, outcomes are random but their distributions are estimable from data (M1's forecast errors, M2's demand distribution, M4's show-up probability); under \emph{uncertainty}, the distribution cannot be estimated and must be assumed (M5's price elasticity --- the dataset contains no independent price variation), which is why M5 reports a sensitivity analysis rather than a point claim. Independently, a model is \emph{deterministic} when its inputs are assumed known with certainty and \emph{probabilistic} when they are uncertain; linear programming is the textbook example of the former, forecasting and simulation of the latter. M3 is the only deterministic model in the suite; the other four are probabilistic.
+Each model is classified on three axes~\cite{turban2011}. A \emph{static} model is solved once for a single decision situation, whereas a \emph{dynamic} model represents a process that evolves over time --- only M1 is dynamic, because demand is a time series whose forecast updates with each new observation. The certainty axis follows the decision conditions: under \emph{certainty}, inputs are taken as given (M3 receives point forecasts from M1, and the randomness is handled upstream); under \emph{risk}, outcomes are random but their distributions are estimable from data (M1's forecast errors, M2's demand distribution, M4's arrival probability); under \emph{uncertainty}, the distribution cannot be estimated and must be assumed (M5's price elasticity --- the dataset contains no independent price variation), which is why M5 reports a sensitivity analysis rather than a point claim. Independently, a model is \emph{deterministic} when its inputs are assumed known with certainty and \emph{probabilistic} when they are uncertain; linear programming is the textbook example of the former, forecasting and simulation of the latter. M3 is the only deterministic model in the suite; the other four are probabilistic.
 
 \paragraph{Model categories and the management level.}
 Turban et al.\ divide the model base into strategic, tactical, operational, and analytical models: strategic models ``\emph{support top managers' strategic planning responsibilities}''; tactical models are ``\emph{used mainly by middle managers to assist in allocating and controlling the organization's resources}'', with time horizons ``\emph{from 1 month to less than 2 years}'' and mostly internal data; operational models ``\emph{support the day-to-day working activities}'' with a daily-to-monthly horizon; and analytical models --- statistical, management science, data mining, financial --- ``\emph{perform analysis on data}''~\cite{turban2011}. All five of our models are \emph{tactical}: they set policies and limits over a booking horizon, executed by the operational layer, per Anthony's taxonomy. They are also \emph{analytical} --- statistical in M1's case, management science in M2--M4's.
@@ -172,7 +172,7 @@ The forecasting method is chosen per property by the rolling backtest (Section~\
 \draw[idar] (l) -- (v);
 \draw[idar] (q) to[bend left=18] (v);
 \end{tikzpicture}
-\caption[M2 influence diagram]{M2 influence diagram. The forecast enters informationally into the quote (dashed: it is known when the rate is set) and conditionally into each night's demand (solid). The displaced rooms are computed per night by \eqref{eq:m2lost}; parameters ($p_d, C, a_h, G, n, p_L, e, c$) belong to the node functions (Table~\ref{tab:m2vars}).}
+\caption[M2 influence diagram]{M2 influence diagram. The forecast enters informationally into the quote (dashed: it is known when the rate is set) and conditionally into each night's demand (solid). The displaced rooms are computed per night by \eqref{eq:m2lost}; parameters ($p_d, C, a_h, G, n, p_L, s, c$) belong to the node functions (Table~\ref{tab:m2vars}).}
 \label{fig:id-m2}
 \end{figure}
 
@@ -230,24 +230,24 @@ Result & $Z^{*}$: expected revenue of the week; the groups put first; $X_g$: low
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\node[idchance] (f) at (0,1.0) {forecast $\hat{y}_d$\\ (from M1)};
-\node[idchance] (D) at (0,-1.0) {individual demand\\ $D_d \sim N(\mu_d,\sigma^2)$};
-\node[iddec] (z) at (3.4,1.0) {groups put first\\ $z_g \in \{0,1\}$};
-\node[idval] (U) at (3.4,-1.0) {group rooms\\ $U_d$ per night};
-\node[idval] (Z) at (7.0,0) {expected revenue $Z^{*}$,\\ rates $X_g$};
+\node[idchance] (f) at (0,1.6) {forecast $\hat{y}_d$\\ (from M1)};
+\node[idchance] (D) at (0,-1.5) {individual demand\\ $D_d \sim N(\mu_d,\sigma^2)$};
+\node[iddec] (z) at (3.8,1.6) {groups put first\\ $z_g \in \{0,1\}$};
+\node[idval] (U) at (3.8,-0.1) {group rooms\\ $U_d$ per night};
+\node[idval] (Z) at (7.6,0.4) {expected revenue $Z^{*}$,\\ rates $X_g$};
 \draw[idinfo] (f) -- (z);
 \draw[idar] (f) -- (D);
 \draw[idar] (z) -- (U);
 \draw[idar] (U) -- (Z);
 \draw[idar] (D) -- (Z);
-\draw[idar] (z) -- (Z);
+\draw[idar] (z.east) to[bend left=12] (Z.north);
 \end{tikzpicture}
 \caption[M3 influence diagram]{M3 influence diagram. The forecast is information for the choice of groups (dashed) and conditions each night's individual demand (solid). Demand remains random inside the model and is valued in expectation through $f_d$, the quantity M2 uses --- hence the risk classification. The coefficients $C, K_t, p_d, R_g, u_g$ belong to the node functions (Table~\ref{tab:m3vars}).}
 \label{fig:id-m3}
 \end{figure}
 
 \paragraph{M4 --- overbooking (static, risk; optimisation via analytic formula, verified by simulation).}
-\emph{Business question:} for a night in a given month, with $C$ rooms, how many bookings $B$ should be accepted? \emph{Input:} capacity $C$; the show-up probability $p$ for the stay month, estimated at a cut-off $h$ days before arrival from bookings still on the books (the source's \texttt{ReservationStatusDate} is the last status change --- the cancellation date for cancelled bookings and the check-out date for kept stays --- so it is not a $T-1$ snapshot; the estimator admits a booking only if it was made at least $h$ days before arrival and was not cancelled before the cut-off, which reconstructs the on-the-books state from information available at that cut-off; industry practice revises forecasts 7--30 days before arrival~\cite{jawabreh2026}); the room revenue $r$; the walk cost $c_w$, a management-set parameter --- the literature acknowledges this cost as ``\emph{subjective}''~\cite{pimentel2019}. \emph{Computation:} with $S \sim \mathrm{Binomial}(B, p)$ arrivals, the expected profit is $\pi(B) = r\,\mathrm{E}[\min(S,C)] - c_w\,\mathrm{E}[(S-C)^+]$; the optimal limit is the smallest $B$ satisfying the critical-ratio condition
+\emph{Business question:} for a night in a given month, with $C$ rooms, how many bookings $B$ should be accepted? \emph{Input:} capacity $C$; the arrival probability $p$ (the share of the bookings still on the books at the cut-off that finally arrive) for the stay month, estimated at a cut-off $h$ days before arrival from bookings still on the books (the source's \texttt{ReservationStatusDate} is the last status change --- the cancellation date for cancelled bookings and the check-out date for kept stays --- so it is not a $T-1$ snapshot; the estimator admits a booking only if it was made at least $h$ days before arrival and was not cancelled before the cut-off, which reconstructs the on-the-books state from information available at that cut-off; industry practice revises forecasts 7--30 days before arrival~\cite{jawabreh2026}); the room revenue $r$; the walk cost $c_w$, a management-set parameter --- the literature acknowledges this cost as ``\emph{subjective}''~\cite{pimentel2019}. \emph{Computation:} with $S \sim \mathrm{Binomial}(B, p)$ arrivals, the expected profit is $\pi(B) = r\,\mathrm{E}[\min(S,C)] - c_w\,\mathrm{E}[(S-C)^+]$; the optimal limit is the smallest $B$ satisfying the critical-ratio condition
 \begin{equation}
 P(S \geq C) \;\geq\; \frac{r}{r + c_w},
 \label{eq:m4ratio}
@@ -264,7 +264,7 @@ found by an exact binomial scan and cross-checked by Monte Carlo simulation with
 \midrule
 Decision & $B$: booking limit (equivalently, overbooking level $B - C$) & decision \\
 Uncontrollable (random) & $S \sim \mathrm{Binomial}(B, p)$: arrivals (guests who show up) & chance \\
-Uncontrollable (parameter) & $p$: month-of-year show-up probability at cut-off $h$; $C$: capacity; $r$: room revenue; $c_w$: walk cost (default $1.5\times$ ADR; the multiple and the cut-off $h$ are set on the screen) & --- (functions) \\
+Uncontrollable (parameter) & $p$: month-of-year arrival probability at cut-off $h$; $C$: capacity; $r$: room revenue; $c_w$: walk cost (default $1.5\times$ ADR; the multiple and the cut-off $h$ are set on the screen) & --- (functions) \\
 Intermediate & $O = \min(S, C)$: occupied rooms; $W = (S - C)^{+}$: walked guests & value \\
 Result & $\pi(B)$: expected profit; $B^{*}$; $P(\text{walk} \geq 1)$; $\mathrm{E}[\text{walks}]$ & value \\
 \bottomrule
@@ -333,7 +333,7 @@ The models compose exactly as the theory describes model integration --- ``\emph
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/3-solution/model-chaining.pdf}
-\caption[Model chaining]{Model chaining. Arrows are implemented data flows: M1's winning forecast parameterises the per-night demand of M2 and M3 (the mean from the forecast, the spread from its backtest error) through real function calls, and every model reads its own inputs from the warehouse; answers reach the revenue manager, reservations and the front office through their own screens --- including M1's forecast itself, which the Forecast screen and Coming nights display --- and group requests and goals enter the same way (not drawn). M4 is not fed by M3: it reads capacity and show-up rates directly from the warehouse, and its booking limit is what lets committed rooms --- including the groups M3 puts first --- be honoured despite cancellations. In the influence-diagram terms of Figures~\ref{fig:id-m2} and \ref{fig:id-m3}, M1's output reaches the decision nodes of M2 and M3 as \emph{informational} arcs.}
+\caption[Model chaining]{Model chaining. Arrows are implemented data flows: M1's winning forecast parameterises the per-night demand of M2 and M3 (the mean from the forecast, the spread from its backtest error) through real function calls, and every model reads its own inputs from the warehouse; answers reach the revenue manager, reservations and the front office through their own screens --- including M1's forecast itself, which the Forecast screen and Coming nights display --- and group requests and goals enter the same way (not drawn). M4 is not fed by M3: it reads capacity and arrival rates directly from the warehouse, and its booking limit is what lets committed rooms --- including the groups M3 puts first --- be honoured despite cancellations. In the influence-diagram terms of Figures~\ref{fig:id-m2} and \ref{fig:id-m3}, M1's output reaches the decision nodes of M2 and M3 as \emph{informational} arcs.}
 \label{fig:chaining}
 \end{figure}
 
