@@ -288,7 +288,14 @@ Result & $Z^{*}$: expected revenue of the week; the groups put first; $X_g$: low
 \paragraph{M4 --- overbooking (static, risk; optimisation via analytic formula, verified by simulation).}
 
 \leavevmode\par\smallskip\noindent\textbf{Business question.}\enspace For a night in a given month, with $C$ rooms, how many bookings $B$ should be accepted? 
-\par\smallskip\noindent\textbf{Input.}\enspace Capacity $C$; the arrival probability $p$ (the share of the bookings still on the books at the cut-off that finally arrive) for the stay month, estimated at a cut-off $h$ days before arrival from bookings still on the books (the source's \texttt{ReservationStatusDate} is the last status change --- the cancellation date for cancelled bookings and the check-out date for kept stays --- so it is not a $T-1$ snapshot; the estimator admits a booking only if it was made at least $h$ days before arrival and was not cancelled before the cut-off, which reconstructs the on-the-books state from information available at that cut-off; industry practice revises forecasts 7--30 days before arrival~\cite{jawabreh2026}); the room revenue $r$; the walk cost $c_w$, a management-set parameter --- the literature acknowledges this cost as ``\emph{subjective}''~\cite{pimentel2019}. 
+\par\smallskip\noindent\textbf{Input.}
+\begin{itemize}\itemsep0pt
+\item \emph{Capacity} $C$.
+\item \emph{Arrival share} $p$ for the stay month: the share of the bookings still on the books at a cut-off $h$ days before arrival that finally arrive.
+\item \emph{Room revenue} $r$.
+\item \emph{Walk cost} $c_w$, the cost of moving a guest to another hotel: a parameter set by management, which the literature itself calls ``\emph{subjective}''~\cite{pimentel2019}.
+\end{itemize}
+\par\smallskip\noindent\textbf{How the arrival share is estimated.} The source's \texttt{ReservationStatusDate} is the date of the last status change: the cancellation date for cancelled bookings and the check-out date for kept stays. It is therefore not a snapshot of the day before arrival. To rebuild what was on the books at the cut-off, the estimator counts a booking only if it was made at least $h$ days before arrival and was not cancelled before the cut-off, so it uses only what was known at that date. Industry practice revises forecasts 7--30 days before arrival~\cite{jawabreh2026}.
 \par\smallskip\noindent\textbf{Computation.}\enspace With $S \sim \mathrm{Binomial}(B, p)$ arrivals, the expected profit is $\pi(B) = r\,\mathrm{E}[\min(S,C)] - c_w\,\mathrm{E}[(S-C)^+]$; the optimal limit is the smallest $B$ satisfying the critical-ratio condition
 \begin{equation}
 P(S \geq C) \;\geq\; \frac{r}{r + c_w},
