@@ -419,10 +419,17 @@ Result & achieved $\mathrm{RevPAR}(\mathrm{ADR}) = \mathrm{ADR} \cdot \mathrm{oc
 \paragraph{Chaining.}
 Turban et al.~\cite{turban2011} describe model integration as ``\emph{directing the output of one model, say forecasting, to be processed by another one, say a linear programming planning model}''. The hotel industry has a documented case: at Harrah's Cherokee Casino and Hotel, ``\emph{the forecasts are used by overbooking and optimization models for inventory-control recommendations}'' \cite[p.~143]{turban2011}. This is the structure of M1 feeding M2 and M3 in Figure~\ref{fig:chaining}. It is also why a decision support system needs several models rather than one: M1 answers what will happen, M2 to M4 what to do with capacity, M5 what rate to set.
 
+Figure~\ref{fig:chaining} shows how the models are connected. Read it as follows.
+\begin{itemize}\itemsep0pt
+\item \emph{M1 feeds M2 and M3} through real function calls: the mean of each night's individual demand comes from M1's winning forecast, and its spread from the forecast's backtest error. In the influence diagrams (Figures~\ref{fig:id-m2} and \ref{fig:id-m3}) this is an \emph{informational} arc into the decision nodes.
+\item \emph{M4 is not fed by M3.} It reads capacity and arrival shares directly from the warehouse. Its booking limit is what lets committed rooms, including the groups M3 puts first, be honoured despite cancellations.
+\item \emph{Answers reach people through screens}: the revenue manager and the director of rooms each see them on their own screens. M1's forecast itself is shown on the Forecast screen and on Coming nights. Group requests and goals enter the models the same way (not drawn).
+\end{itemize}
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/3-solution/model-chaining.pdf}
-\caption[Model chaining]{Model chaining. Arrows are implemented data flows: M1's winning forecast parameterises the per-night demand of M2 and M3 (the mean from the forecast, the spread from its backtest error) through real function calls, and every model reads its own inputs from the warehouse; answers reach the revenue manager and the director of rooms through their own screens --- including M1's forecast itself, which the Forecast screen and Coming nights display --- and group requests and goals enter the same way (not drawn). M4 is not fed by M3: it reads capacity and arrival rates directly from the warehouse, and its booking limit is what lets committed rooms --- including the groups M3 puts first --- be honoured despite cancellations. In the influence-diagram terms of Figures~\ref{fig:id-m2} and \ref{fig:id-m3}, M1's output reaches the decision nodes of M2 and M3 as \emph{informational} arcs.}
+\caption[Model chaining]{Model chaining. Arrows are data flows implemented in the application: M1's forecast feeds M2 and M3, and every model reads its other inputs from the warehouse.}
 \label{fig:chaining}
 \end{figure}
 
