@@ -1,20 +1,35 @@
 \subsection{The Model Management Subsystem}
 
-This section presents the subsystem against the full theory: the five elements of the model management subsystem, the functions of the MBMS, the model directory, execution and integration, model selection, and the six required capabilities --- each mapped to our concrete design.
+This section describes how the models are managed: the elements of a model management subsystem, what its software does, the model directory, how a model is chosen, and the capabilities it must offer.
 
 \paragraph{The five elements.}
-Turban et al.\ specify the composition of the model management subsystem: it ``\emph{is composed of the following elements}: \emph{model base, MBMS, modeling language, model directory, [and] model execution, integration, and command processor}''~\cite{turban2011}. We implement each element explicitly:
+Turban et al.~\cite{turban2011} define the model management subsystem as five elements. Table~\ref{tab:mbmselements} shows each element and how we implement it.
 
-\begin{itemize}
-  \item \textbf{Model base} --- the collection of quantitative models that ``\emph{provide the analysis capabilities in a DSS}''~\cite{turban2011}: our five declared models of Section~3.3, plus the \emph{model building blocks and routines} the theory describes --- the regression and smoothing routines of \texttt{statsmodels}, the solver of PuLP, and the optimisation and statistics routines of SciPy --- which are exactly the kind of reusable components (``\emph{a random-number-generator routine, a curve- or line-fitting routine, a present-value computational routine, and regression analysis}'') the theory lists as the contents of a model base.
-  \item \textbf{MBMS} --- the management software itself: our registry, described below.
-  \item \textbf{Modeling language} --- the means by which models are built; because ``\emph{DSS deal with semistructured or unstructured problems, it is often necessary to customize models, using programming tools and languages}''~\cite{turban2011}, our models are written in Python against a declared interface: each module exposes a run function whose parameter schema is declared in the catalog, so that models can be invoked, combined, and replaced without touching the callers.
-  \item \textbf{Model directory} --- ``\emph{a catalog of all the models and other software in the model base. It contains model definitions, and its main function is to answer questions about the availability and capability of the models}''~\cite{turban2011}: this is precisely our \texttt{model\_catalog} table, whose rows carry each model's purpose, variable declaration, parameters, assumptions, and limitations.
-  \item \textbf{Model execution, integration, and command processor} --- execution is ``\emph{the process of controlling the actual running of the model}''; integration is ``\emph{combining the operations of several models when needed (e.g., directing the output of one model, say forecasting, to be processed by another one, say a linear programming planning model)}''~\cite{turban2011}: our single entry point \texttt{run\_model(model\_id, params)} controls execution for every caller, and the M1$\to$M2/M3 chaining of Section~3.3 is exactly the integration the theory describes.
-\end{itemize}
+\begin{table}[H]
+\centering
+\caption{The five elements of the model management subsystem and our implementation.}
+\label{tab:mbmselements}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Element} & \textbf{What it is} & \textbf{In our system} \\
+\midrule
+Model base & The collection of models and the building blocks they use & The five models of Section~3.3, built on \texttt{statsmodels} (smoothing, regression), PuLP (solver) and SciPy (optimisation, statistics) \\
+MBMS & The software that manages the models & The model registry, described below \\
+Modeling language & How models are written & Python against a declared interface: each module exposes a run function whose parameters are declared in the catalog, so models can be invoked, combined and replaced without changing the callers \\
+Model directory & A catalog of the models and what each can do & The \texttt{model\_catalog} table: purpose, variable declaration, parameters, assumptions and limitations of each model \\
+Execution, integration and command processor & Running models, and passing one model's output to another & One entry point, \texttt{run\_model(model\_id, params)}, for every caller; M1 feeding M2 and M3 (Section~3.3) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \paragraph{The four functions of the MBMS.}
-The MBMS software ``\emph{has four main functions}: \emph{model creation, using programming languages, DSS tools and/or subroutines, and other building blocks; generation of new routines and reports; model updating and changing; [and] model data manipulation}''~\cite{turban2011}. Our design provides each: \emph{creation} --- a new model joins the suite by writing one Python module against the declared interface and inserting one row into \texttt{model\_catalog}, reusing the building blocks (statsmodels, PuLP); \emph{generation of new routines and reports} --- every scenario run produces a structured result row that SQL turns into reports, and combinations of runs (baseline vs.\ alternative) are new analyses without new code; \emph{updating and changing} --- the catalog row versions a model's declaration and assumptions, so a change is visible, comparable, and revertible; \emph{data manipulation} --- parameters are injected at run time through the registry, which is precisely what makes what-if analysis possible without touching model code.
+The MBMS software has four functions~\cite{turban2011}. Our design provides each.
+\begin{itemize}\itemsep0pt
+\item \emph{Creating models.} A new model joins the suite by writing one Python module against the declared interface and inserting one row into \texttt{model\_catalog}, reusing the building blocks.
+\item \emph{Generating routines and reports.} Every run produces a structured result row that SQL turns into reports. Comparing runs (baseline against alternative) is a new analysis without new code.
+\item \emph{Updating and changing models.} The catalog row carries the version of a model's declaration and assumptions, and every run records the version it used, so a change is visible.
+\item \emph{Manipulating model data.} Parameters are passed in at run time through the registry, which is what makes what-if analysis possible without touching model code.
+\end{itemize}
 
 \paragraph{Model directory: the theory.}
 The theory fixes the directory's duties in three sentences: ``\emph{the role of the model directory is similar to that of a database directory. It is a catalog of all the models and other software in the model base. It contains model definitions, and its main function is to answer questions about the availability and capability of the models}'' \cite[p.~99]{turban2011}. Two further duties appear in the MBMS function list: the directory ``\emph{catalogs and displays the directory of models for use by several individuals in the organization}'' and ``\emph{tracks model data and application use}'' \cite[p.~100]{turban2011}. What the theory does \emph{not} fix is the field schema --- as argued above, there is no standard MBMS to adopt one from --- so the schema below is our design, and every column is annotated with the directory duty it serves.
