@@ -48,7 +48,7 @@ Our directory is the \texttt{model\_catalog} table inside the same DuckDB wareho
 \texttt{model\_id} (TEXT, PK) & availability & identifier used by every caller and by the run log \\
 \texttt{name} (TEXT) & catalog & short name (``Forecasting'', ``Group quote'', \ldots) \\
 \texttt{purpose} (TEXT) & capability & the business question answered (Table~\ref{tab:modelcatalog}) \\
-\texttt{model\_group} (TEXT) & capability & one of the seven model groups (Table~4.1) \\
+\texttt{model\_group} (TEXT) & capability & one of the seven model groups (Section~3.3) \\
 \texttt{classification} (TEXT) & capability & static/dynamic; certainty/risk/uncertainty; management level \\
 \texttt{variables} (JSON) & model definitions & the four-role declaration with symbols (Section~3.3, Tables~\ref{tab:m1vars}--\ref{tab:m5vars}) \\
 \texttt{params\_schema} (JSON) & model definitions & name, type, range, and default of every parameter --- what the registry validates against \\
