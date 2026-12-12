@@ -95,7 +95,7 @@ Turban et al. summarise the expected capabilities of an MBMS as six~\cite{turban
 \toprule
 \textbf{Capability} & \textbf{How our design provides it} \\
 \midrule
-Control & All models run exclusively through \texttt{run\_model()}; parameters are validated against the catalog before execution; the model suite is covered by automated tests with known-answer cases (for example, the Littlewood protection level and the overbooking critical ratio on textbook instances). \\
+Control & All models run exclusively through \texttt{run\_model()}; parameters are validated against the catalog before execution; the model suite is covered by automated tests with known-answer cases (for example, the Littlewood protection level and the overbooking critical ratio on small worked examples with a known answer). \\
 Flexibility & Models compose: M1's forecasts parameterise M2 and M3; any parameter can be overridden at run time to create a what-if scenario; a new model joins the suite by adding a module and a catalog row, without touching the interface or the registry. \\
 Feedback & Every run returns its result variables together with the assumptions recorded in its catalog entry; the interface states each answer against a named reference --- last year's month, the rate individual guests pay, the record rate --- so the user sees not only the number but the direction and size of the move. \\
 Interface & The same registry serves the interactive UI, the batch experiment scripts, and the tests --- models contain no interface code, and the interface contains no model logic, so neither duplicates the other. \\
