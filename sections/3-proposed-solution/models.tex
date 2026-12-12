@@ -202,8 +202,14 @@ The forecasting method is chosen per property by the rolling backtest (Section~\
 \paragraph{M3 --- week allocation (static, risk; optimisation via algorithm).}
 
 \leavevmode\par\smallskip\noindent\textbf{Business question.}\enspace Several groups want rooms in the same week and not all of them fit --- which should come first, and what would each of the others need to pay? 
-\par\smallskip\noindent\textbf{Input.}\enspace The offers $g$ (arrival, nights $n_g$, rooms $G_g$, room type $t_g$, rate $R_g$); for every night $d$ of the week the same inputs as M2 --- $D_d \sim N(\mu_d, \sigma^2)$, $p_d$ and each group's pickup share $a_g$; capacity $C$; and the per-type capacities $K_t$. 
-\par\smallskip\noindent\textbf{Computation.}\enspace One binary variable $z_g$ per group (put it first or not). Group $g$ uses $u_g = G_g\,a_g$ rooms on each of its nights, so the group rooms of night $d$ are $U_d = \sum_{g \ni d} u_g\,z_g$, and the expected individual revenue of the night is $p_d\,f_d(U_d)$ with $f_d(x) = \mathrm{E}[\min(D_d, C-x)]$ --- exactly the quantity M2 uses. The program is
+\par\smallskip\noindent\textbf{Input.}
+\begin{itemize}\itemsep0pt
+\item \emph{The offers} $g$: arrival, nights $n_g$, rooms $G_g$, room type $t_g$, rate $R_g$.
+\item \emph{For every night $d$ of the week}, the same inputs as M2: individual demand $D_d \sim N(\mu_d, \sigma^2)$, the individual rate $p_d$, and each group's pickup share $a_g$.
+\item \emph{Capacity} $C$ of the property, and the per-type capacities $K_t$.
+\end{itemize}
+
+\par\smallskip\noindent\textbf{Computation.}\enspace One binary variable $z_g$ per group (put it first or not). Group $g$ uses $u_g = G_g\,a_g$ rooms on each of its nights, so the group rooms of night $d$ are $U_d = \sum_{g \ni d} u_g\,z_g$, and the expected individual revenue of the night is $p_d\,f_d(U_d)$ with $f_d(x) = \mathrm{E}[\min(D_d, C-x)]$ --- exactly the quantity M2 uses. The program maximises the expected revenue of the week:
 \begin{equation}
 \begin{aligned}
 \max\;& \sum_{g} R_g\,u_g\,n_g\,z_g + \sum_{d} p_d\,T_d \\
@@ -212,12 +218,18 @@ The forecasting method is chosen per property by the rolling backtest (Section~\
 \end{aligned}
 \label{eq:m3lp}
 \end{equation}
-Because $f_d$ is concave, its tangent lines at every whole room $x_k$ bound it from above, so the program stays linear and is exact at whole rooms; the chosen set is then re-valued with $f_d$ itself. It is solved with PuLP and CBC. 
-\par\smallskip\noindent\textbf{Output.}\enspace The groups to put first; for every other group the lowest rate at which it would be worth adding, given the groups already chosen,
-$X_g = \sum_{d \in g} p_d\,[f_d(U_d^{-g}) - f_d(U_d^{-g} + u_g)] \,/\, (u_g\,n_g)$ --- a group alone in the week therefore gets exactly M2's lowest rate, which a test checks; and the value of one room on each night, $p_d\,P(D_d > C - U_d)$, the slope of $f_d$ and the bid price of the revenue-management literature, against which ``\emph{a reservation request is accepted only if total room revenue exceeds the bid price}''~\cite{pimentel2019}. Individual demand stays random inside the program and is valued in expectation, so M3 is classed under risk, like M2.
+Because $f_d$ is concave, its tangent lines at every whole room $x_k$ bound it from above, so the program stays linear and is exact at whole rooms; the chosen set is then re-valued with $f_d$ itself. It is solved with PuLP and CBC.
+
+\par\smallskip\noindent\textbf{Output.}
+\begin{itemize}\itemsep0pt
+\item \emph{The groups to put first.}
+\item \emph{For every other group, the lowest rate at which it would be worth adding}, given the groups already chosen: $X_g = \sum_{d \in g} p_d\,[f_d(U_d^{-g}) - f_d(U_d^{-g} + u_g)] \,/\, (u_g\,n_g)$. A group alone in the week therefore gets exactly M2's lowest rate, which a test checks.
+\item \emph{The value of one room on each night}, $p_d\,P(D_d > C - U_d)$: the slope of $f_d$, and the bid price of the revenue-management literature, against which ``\emph{a reservation request is accepted only if total room revenue exceeds the bid price}''~\cite{pimentel2019}.
+\end{itemize}
+Individual demand stays random inside the program and is valued in expectation, so M3 is classed under risk, like M2.
 
 \paragraph{What $K_t$ is, and what it is not.}
-The per-type capacities are observed maxima, not a physical partition of the hotel. On the executed warehouse, the H1 maxima sum to $141+1+14+64+37+12+10+3+0 = 282$ rooms against a hotel capacity of 187 (H2: $217+14+2+63+13+9+4 = 322$ against 226). The type constraints preserve each type's historical peak but do not assert that every type can peak on the same night; the hotel-level constraint $C$ is the physical cap, and the per-type maxima are upper bounds used to keep the program from assigning a type more rooms than it has ever sold. This is a documented modelling approximation, visible in the catalog's limitations.
+The per-type capacities are observed maxima, not a physical partition of the property. On the executed warehouse, the H1 maxima sum to $141+1+14+64+37+12+10+3+0 = 282$ rooms against a capacity of 187 (H2: $217+14+2+63+13+9+4 = 322$ against 226). The type constraints preserve each type's historical peak but do not assert that every type can peak on the same night; the property-level constraint $C$ is the physical cap, and the per-type maxima are upper bounds used to keep the program from assigning a type more rooms than it has ever sold. This is a documented modelling approximation, visible in the catalog's limitations.
 
 \begin{table}[H]
 \centering
@@ -230,8 +242,8 @@ The per-type capacities are observed maxima, not a physical partition of the hot
 Decision variables & $z_g \in \{0,1\}$ (put group $g$ first); $T_d$ (expected individual rooms on night $d$, an auxiliary variable) \\
 Objective function & $\max \sum_g R_g u_g n_g z_g + \sum_d p_d T_d$ (expected revenue of the week) \\
 Objective coefficients & group revenue $R_g u_g n_g$; individual rate $p_d$ \\
-Constraints & tangent cuts on $T_d$; hotel capacity per night; room-type capacity \\
-Capacities & $C$: hotel capacity; $K_t$: observed maximum rooms sold per type (an upper bound, not a physical partition) \\
+Constraints & tangent cuts on $T_d$; property capacity per night; room-type capacity \\
+Capacities & $C$: property capacity; $K_t$: observed maximum rooms sold per type (an upper bound, not a physical partition) \\
 Technology coefficients & $u_g = G_g a_g$: rooms group $g$ uses on each of its nights \\
 \bottomrule
 \end{tabularx}
