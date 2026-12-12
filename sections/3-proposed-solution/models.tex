@@ -449,7 +449,13 @@ Figure~\ref{fig:chaining} shows how the models are connected. Read it as follows
 \end{figure}
 
 \paragraph{The three analysis modes.}
-The interactive layer exposes all three analysis modes the theory defines~\cite{turban2011}, in hotel words rather than by name: \emph{what-if analysis} (``\emph{what will happen to the solution if an input variable, an assumption, or a parameter value is changed?}'') --- every input on a screen (a goal, a group's rate, the cost of moving a guest) can be changed and the answer recomputes; \emph{sensitivity analysis} --- the answer under other assumptions is shown beside the chosen one (M5's three price reactions; M4's Low, Usual and High moving cost, chosen on the screen); and \emph{goal seeking} --- M5 itself, and M2's lowest rate, the group rate at which taking the group breaks even. M4's Monte Carlo verification adds \emph{probabilistic simulation} --- ``\emph{a technique for conducting experiments (e.g., what-if analyses) with a computer on a model}''~\cite{turban2011} --- which is descriptive rather than normative: it does not choose $B^{*}$, it validates the choice.
+Turban et al.~\cite{turban2011} define three ways to analyse a model. The screens offer all three, in hotel words rather than by name.
+\begin{itemize}\itemsep0pt
+\item \emph{What-if analysis} asks ``\emph{what will happen to the solution if an input variable, an assumption, or a parameter value is changed?}'' Every input on a screen (a goal, a group's rate, the cost of moving a guest) can be changed and the answer is recomputed.
+\item \emph{Sensitivity analysis} shows how the answer moves when an assumption moves. M5 shows the rate under all three price reactions side by side; in M4 the user switches between Low, Usual and High moving cost and sees the limit change.
+\item \emph{Goal seeking} finds the input that reaches a given result. M5 finds the rate that reaches a revenue-per-room goal, and M2's lowest rate is the rate at which taking the group just breaks even.
+\end{itemize}
+M4's answer is also checked by Monte Carlo simulation, which repeats the night many times on a computer. The simulation does not choose $B^{*}$; it only confirms the choice.
 
 \paragraph{What we deliberately do not use.}
-Search methods (blind or heuristic) are unnecessary because every model has an analytical solution or a standard solver; multicriteria methods such as AHP are not needed because the goals reduce to one primary metric (RevPAR) plus a constraint; and no model attempts to automate judgment --- the semistructured portion of the decisions stays with the manager, as Section~2.3 argued.
+Search methods are unnecessary because every model has an analytical solution or a standard solver. Multicriteria methods such as AHP are not needed because the goals reduce to one main measure, revenue per available room, plus a constraint. No model tries to automate judgment: the semistructured part of each decision stays with the manager, as Section~2.3 argued.
