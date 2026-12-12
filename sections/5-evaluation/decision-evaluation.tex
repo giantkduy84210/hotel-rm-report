@@ -1,0 +1,60 @@
+\subsection{Would Following the System Pay Off?}\label{sec:decisioneval}
+
+Accurate models are not yet useful decisions. This section asks the business question directly: had the hotel followed the system, would it have done better than without it? We stand on 31 December 2016. Everything the system uses --- forecasts, individual rates, the share of bookings that arrive, the share of group rooms used --- is measured on nights up to that day only, and the forecast for each month is made one month before the month starts, with each property's winning method (forecast error measured on 2016: 47.7 rooms at H1, 53.7 at H2). The decisions are then applied to January--August 2017, which the system has not seen, and compared with what really happened and with the rule a hotel would use without the system. All figures come from one script (\texttt{experiments/evaluate\_decisions.py}) and its result file.
+
+\paragraph{Booking limit (M4).}
+Every 2017 booking and cancellation is replayed in the order it happened. A limit counts the bookings on the books \emph{at that moment}, so a cancellation frees its place; on a night when more guests arrive than there are rooms, the excess is moved to another hotel at 1.5 times the rate. Four policies are compared: no overbooking (never more bookings than rooms), the system's monthly limit, the system's limit re-measured every month on the last twelve months (``Re-measured''), and taking every booking (``Take all''). Because the estimated capacity is the highest number of rooms ever sold, the replay is repeated with 10\% and 20\% fewer rooms, where the trade-off actually bites (Table~\ref{tab:ev2m4}).
+
+\begin{table}[H]
+\centering
+\caption{M4 replay of January--August 2017: net room revenue in EUR (guest-nights moved to another hotel).}
+\label{tab:ev2m4}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Hotel} & \textbf{Rooms} & \textbf{No overbooking} & \textbf{System} & \textbf{Re-measured} & \textbf{Take all} \\
+\midrule
+H1 & 187 (100\%) & 4{,}138{,}424 (0) & \textbf{4{,}154{,}315} (0) & 4{,}156{,}187 (0) & 4{,}160{,}741 (0) \\
+H1 & 90\% & 3{,}869{,}263 (0) & \textbf{3{,}878{,}586} (408) & 3{,}884{,}978 (353) & 3{,}778{,}924 (1{,}496) \\
+H1 & 80\% & 3{,}500{,}687 (0) & \textbf{3{,}502{,}195} (425) & 3{,}502{,}233 (427) & 3{,}064{,}442 (4{,}436) \\
+\midrule
+H2 & 226 (100\%) & 5{,}685{,}929 (0) & \textbf{5{,}704{,}193} (0) & 5{,}704{,}193 (0) & 5{,}704{,}416 (0) \\
+H2 & 90\% & \textbf{5{,}271{,}191} (0) & 5{,}133{,}740 (1{,}862) & 5{,}182{,}885 (1{,}472) & 5{,}078{,}966 (2{,}265) \\
+H2 & 80\% & \textbf{4{,}767{,}842} (0) & 4{,}560{,}791 (2{,}320) & 4{,}655{,}616 (1{,}578) & 4{,}006{,}306 (6{,}179) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At the estimated capacity the limit adds EUR\,15{,}891 at H1 (+0.38\%) and EUR\,18{,}264 at H2 (+0.32\%) over no overbooking, with no guest moved. Taking every booking looks marginally better only because the capacity is the highest number of rooms ever sold, so no night in the data can exceed it. With fewer rooms, the limit is the best policy at H1 in both cases; taking every booking loses EUR\,90{,}000--436{,}000 and moves 1{,}500--4{,}400 guest-nights. At H2 the limit \emph{loses} to no overbooking (EUR\,$-137{,}451$ and $-207{,}051$). The reason is measurable: the share of bookings on the books seven days before arrival that finally arrived rose from 0.85--0.92 in 2015--2016 to 0.91--0.97 in 2017, so limits set on the old share were too high; and late bookings, the ones taken near the limit, almost never cancel, which the model's assumption of independent cancellations does not capture. Re-measuring every month removes 390--740 moved guest-nights and EUR\,49{,}000--95{,}000 of the loss, but not all of it. The conclusion the data supports is modest: the limit earns a small gain when the hotel has its rooms, and it is safe on scarce nights only if the arrival share is re-measured often --- which is why the screen states the limit per month and the front office checks each coming night.
+
+\paragraph{Group quote (M2).}
+For every night of 2017 that had group rooms (121 at H1, 169 at H2), the system's lowest rate was computed for that night's group rooms with the forecast made a month ahead. The reference is the rate the system would quote had the forecast been exact (the individual rooms actually sold that night); the alternative is the common habit of giving groups 20\% off the month's individual rate. A decision is correct when it reaches the same conclusion --- the group at its rate is worth taking or not --- as the reference (Table~\ref{tab:ev2m2}).
+
+\begin{table}[H]
+\centering
+\caption{M2 on the 2017 nights with group rooms: the system's quote against a 20\%-off rule.}
+\label{tab:ev2m2}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \textbf{H1 system} & \textbf{H1 20\% off} & \textbf{H2 system} & \textbf{H2 20\% off} \\
+\midrule
+Same decision as the reference & \textbf{121 / 121} & 106 / 121 & \textbf{168 / 169} & 159 / 169 \\
+Worthwhile group turned away & 0 & 15 & 0 & 10 \\
+Low-rate group taken & 0 & 0 & 1 & 0 \\
+Money at stake in wrong decisions (EUR) & 0 & 21{,}011 & 34 & 5{,}495 \\
+Mean gap to the reference rate (EUR/room) & 7.42 & 38.31 & 17.02 & 51.24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 20\%-off rule turns away 15 (H1) and 10 (H2) groups that were worth taking, about EUR\,21{,}000 and EUR\,5{,}500 over eight months; forecast error almost never changes the system's answer (the forecast a month ahead averaged 112.0 individual rooms against 113.7 sold at H1, 170.6 against 174.5 at H2). The reference uses the system's own formula with the true demand, so this measures robustness to forecast error, not the correctness of the formula itself. On the 29 (H1) and 74 (H2) group nights when the hotel was at least 95\% full, the system raised no warning, because the individual guests who did come still fitted: the group itself filled the night. Individual guests who were turned away are not recorded, so whether a group displaced them cannot be measured; pricing those nights at the gap between the individual and the group rate gives a ceiling of EUR\,18{,}883 (H1) and 31{,}633 (H2), not a measured loss.
+
+\paragraph{Week allocation (M3).}
+On the 10 (H1) and 26 (H2) weeks of 2017 with at least three group requests (a request being Groups bookings with the same arrival and length, five rooms or more), the system's choice was compared with ``first come, first served'' and ``highest rate first'', each taking only groups that fit. The three chose the same groups in 34 of 36 weeks. In the other two the system left out one low-rate group: EUR\,228 better by the model, EUR\,2{,}363 worse against the individual guests who really came --- because, again, individual guests turned away while the group was in the hotel are not in the data, so leaving a group out cannot reveal the extra guests it would have made room for. \emph{The benefit of M3 could not be measured on this data}: groups rarely competed for rooms at these two hotels in 2017. The screen matters on the weeks when they do.
+
+\paragraph{Rate for a month (M5).}
+The data contains no price experiment, so the effect of a rate on demand cannot be measured, and M5 is not evaluated on outcomes. What can be checked is plausibility: for goals of +5\%, +10\% and +15\% in September--December 2017 (usual guest reaction), the rate needed exceeds the highest rate the month has ever reached in 8 of 12 cases at H1 --- every +10\% and +15\% goal --- and in 4 of 12 at H2. The screen labels each of these ``Above anything reached before'', which is the behaviour intended.
+
+\paragraph{Against the documented range.}
+The field documents revenue gains of 2--5\% from hotel revenue management~\cite{anderson2012} and about 6\% from revenue-management decision support~\cite{pimentel2019}. The gains measured here are smaller and narrower: a fraction of a percent from booking limits at full capacity, and avoided losses on group quotes. We report them as measured rather than as the documented range, because this is a replay of one historical extract without the turned-away demand that drives most of the documented gains.

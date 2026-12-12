@@ -1,23 +1,14 @@
 \appendix
 \section{Teamwork Report}
 
-\begin{guide}
-  \guidepart{Content to include --- REQUIRED BY THE PROJECT DESCRIPTION}
-  The project description requires the final report to contain a teamwork report covering
-  the teamwork activities and the contribution of each member to the project.
-  \begin{itemize}
-    \item Group formation: group number, members, role assignment, group agreement
-    \item Working environment: Git repository, CI, communication channels, meeting cadence
-    \item Contribution table: each member's main responsibilities and approximate share (must sum to 100\%)
-    \item Milestones: key phases of the project and who did what
-    \item Fill in the real contributions --- then delete this guide box
-  \end{itemize}
-\end{guide}
-
 \subsection{Group Formation and Working Environment}
 
-[Fill in: how the group was formed, the working agreement, the repository and
-tooling (Git, CI PDF build, shared documents), and how the work was coordinated.]
+The group has three members, who worked together from topic selection to the final report.
+The work was divided by layer of the system, following the order in which data flows through it: one member owns the data, one the models, and one the application the staff use.
+The topic was chosen jointly, and every design decision that crosses two layers, such as the shape of a model's inputs and outputs or what a screen may show, was settled by the members concerned before it was built.
+
+The code lives in two Git repositories, one for the warehouse, models and backend service and one for the web application, and the report and slides are LaTeX documents kept under version control as well.
+Each change was committed with a message that says what it does, and the automated tests and the smoke test of the application were run before each handover between members.
 
 \subsection{Member Contributions}
 
@@ -29,14 +20,16 @@ tooling (Git, CI PDF build, shared documents), and how the work was coordinated.
 \toprule
 \textbf{Member} & \textbf{Main responsibilities} & \textbf{Share} \\
 \midrule
-Phạm Khánh Duy & [e.g.\ data warehouse and ETL, MBMS design, report Sections~2--4] & [\%] \\
-Nguyễn Trần Yến Nhi & [e.g.\ model implementation M1--M5, tests, evaluation Section~5] & [\%] \\
-Tăng Hồng Ái & [e.g.\ web application, Section~4, demonstration video, slides] & [\%] \\
+Tăng Hồng Ái & Data: study of the booking dataset, star schema design, ETL and its quality checks, warehouse queries; report Sections~3.2 and 4.1 & 33\% \\
+Phạm Khánh Duy & Models: model base and MBMS, models M1--M5, model evaluation, backend service; report Sections~3.3--3.4, 4.2 and 5.1--5.2 & 34\% \\
+Nguyễn Trần Yến Nhi & Application: web screens and their wording, user tasks and evaluation, demonstration; report Sections~4.3 and 5.3--5.4 & 33\% \\
 \midrule
 \textbf{Total} & & \textbf{100\%} \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Sections~1, 2, 5.5 and 6 of the report, the slides and the demonstration video were written and prepared by the three members together.
 
 \subsection{Milestones}
 
@@ -47,11 +40,11 @@ Tăng Hồng Ái & [e.g.\ web application, Section~4, demonstration video, slide
 \toprule
 \textbf{Period} & \textbf{Milestone} & \textbf{Members} \\
 \midrule
-{[Week]} & [Business problem definition and report Sections~1--2] & [names] \\
-{[Week]} & [Data warehouse design and ETL implementation] & [names] \\
-{[Week]} & [Model base M1--M5 and MBMS registry] & [names] \\
-{[Week]} & [Web application (Next.js + FastAPI)] & [names] \\
-{[Week]} & [Evaluation and final report] & [names] \\
+October 2026 & Topic selection, business problem and first design of the warehouse and the models & All \\
+November 2026 & Warehouse build and ETL; first version of models M1--M5 with tests & Ái, Duy \\
+Late November 2026 & Web application started on top of the backend service & Nhi \\
+December 2026, weeks 1--2 & Screens for each role, review of every figure and wording on them, user tasks and evaluation & Nhi, Duy \\
+December 2026, week 2 & Final data checks, model results, report and slides brought into line with the application & All \\
 \bottomrule
 \end{tabularx}
 \end{table}

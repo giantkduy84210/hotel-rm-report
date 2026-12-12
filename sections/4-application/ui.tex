@@ -1,26 +1,170 @@
 \subsection{Web Application (Next.js)}
 
-The revenue manager and the operations director interact with the system through a six-screen web application. The frontend is a Next.js application written in TypeScript; a FastAPI service exposes the registry and the warehouse queries over a typed REST contract; and a route-level error boundary keeps one failing chart from taking down a screen. The screens map to Simon's phases of decision making, and a sixth screen displays the model directory itself.
+The application is called Nightwise, after the unit hotels sell, the room-night. It is written for the people who use it, not for the people who built it. Each member of staff signs in with their own account and works in an application made of their own tasks only. Every screen asks one question in hotel words, takes its inputs on the left and gives one answer on the right --- a number in rooms, nights, guests or euros, a short status label and one sentence --- with the supporting figures listed underneath. Wherever a figure points to an action, the screen says why (the hotel's own numbers), what it means, and then the next step as a button that opens the right screen with the month or dates already filled in; the sentence is composed from the numbers on screen, so it changes when they change. No screen shows a probability, a distribution, a model name or a technical term; that detail belongs to this report. The frontend is a Next.js application written in TypeScript; a FastAPI service exposes the model registry and the warehouse queries over a typed REST contract; and a route-level error boundary keeps one failing chart from taking down a screen. Server messages reach the user as plain sentences (``Cannot connect right now. Check the connection and try again.''), never as stack traces.
 
-\paragraph{Screen 1: Dashboard (Intelligence).}
-The entry screen presents four headline KPIs --- ADR, occupancy, RevPAR (the highlighted optimisation target), and revenue --- with a period control for all time, the current year to date, or the last month, and a chip stating the exact range (26 months, 8 months, or 31 days). The period scopes the KPI strip and the two revenue panels (monthly revenue and ADR; revenue by market segment); the lower panels stay on the full analysis window. Below the KPIs are the monthly revenue and ADR chart, the revenue-by-segment donut, a full-width cancellation bar, a daily-occupancy scatter with a per-year switch (days above the year average in amber), and average rooms sold by weekday. Links send the manager to the screen where each decision can be acted on. The panels are chosen rather than ad hoc --- each one grounds one of the three decisions of Section~2.3 --- and this screen answers the question ``\emph{what has been happening?}'' before any model is invoked.
+\paragraph{Sign-in and roles.}
+The sign-in page (Figure~\ref{fig:ui-login}) asks for an email and a password. Two staff accounts are configured for the demonstration (Table~\ref{tab:accounts}). Each account also names the hotels its owner works at, as a hotel group does: the revenue manager covers both properties, as a cluster revenue manager does, while the director of rooms belongs to one property, the resort. Only the revenue manager therefore has a hotel selector; the director sees the hotel's name in the header. After signing in, each person lands on the first screen of their job, and the menu lists only their screens; a screen outside the role cannot be opened, even by typing its address --- the application returns the person to their own first screen. The header shows the property (``Resort Hotel · Algarve'' or ``City Hotel · Lisbon''), its number of rooms, today's date and the signed-in person with a sign-out action. The application works from a fixed ``today'', Thursday 31 August 2017 --- the day after the last night in the source --- and every decision screen accepts only dates after it, because a decision is always about the future.
 
-\paragraph{Screen 2: Forecast (Design).}
-The forecast screen runs M1 through the registry. The manager selects a hotel, a horizon (presets from one to eight weeks, or a free-form day count that the screen clamps to the supported range and says so), and a method --- or accepts the recommended winner, chosen per hotel from the stored backtest. The chart shows the forecast together with the actual nights leading into the forecast window, and the rolling-backtest comparison --- a per-method error-profile chart plus a WAPE table on the same windows --- lets the manager see whether the smoothing method actually wins on their data --- the honest-evaluation discipline of Section~3.3.
+\begin{table}[H]
+\centering
+\caption[Demonstration accounts]{Demonstration accounts. The passwords are placeholders for the demonstration; sign-in is checked in the browser and is not a security mechanism (Section~\ref{sec:limitations}).}
+\label{tab:accounts}
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+\textbf{Account} & \textbf{Password} & \textbf{Role} & \textbf{Screens (first screen in bold)} \\
+\midrule
+\texttt{linh@rm.com} & \texttt{linh123} & Revenue manager & \textbf{Overview}, Forecast, Rate for a month, Booking limits, Group quote, Groups this week, Coming nights, Reports, Settings \\
+\texttt{hoa@rooms.com} & \texttt{hoa123} & Director of rooms & \textbf{Today}, Group quote, Groups this week, Coming nights, Settings \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\paragraph{Screen 3: Decision, two role views (Choice).}
-The decision screen opens with a role selector, because the two decision makers use it at different moments. The \emph{Revenue manager} view exposes the four decisions as tabs: \emph{Group decision} (M2: hotel, arrival date, nights, rooms, rate), \emph{Allocation} (M3: a set of competing offers; the allocation window is derived from their arrival and check-out dates), \emph{Overbooking} (M4: month of year, cut-off, walk-cost multiple), and \emph{Pricing} (M5: month of year, elasticity, target uplift). The inputs are plain-language and carry live benchmark context --- next to the rate the manager types, the panel shows the property's rate for the arrival month. Nothing recomputes implicitly: each tab has an explicit Run button that executes the model through the registry and logs the run; the verdict returns with its economics (the expected-revenue difference and breakeven rate for M2, the bid prices for M3, the booking limit for M4, the required ADR for M5), and the pricing tab adds the one-way sensitivity curves from $-20\%$ to $+20\%$. Every run lands in \texttt{fact\_scenario\_run} with its full parameter set, so any result can be traced back and reproduced.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/4-application/login_desk.png}
+\caption[Sign-in]{Sign-in. Each member of staff signs in with their own account and opens their own application.}
+\label{fig:ui-login}
+\end{figure}
 
-The \emph{Operations desk} view is the execution side of the same screen, and it applies the models with their default assumptions rather than a plan the manager prepared. It offers two tools. A \emph{group offer} is checked against the group model's breakeven rate --- the counter-offer line the desk negotiates with --- with the change in expected revenue over the stay. An \emph{arrival night} takes the date of arrival, derives the month and the number of days ahead from it, and shows the booking limit, the overbooking level, the probability of at least one walk, the expected number of walked guests, and the walk cost. The selector changes which task the screen is set up for; it is not an access-control mechanism (Section~5.3).
+The screens follow Simon's phases of decision making: Overview and Reports serve \emph{intelligence} (what has been happening?), Forecast serves \emph{design} (what is coming?), and the four decision screens serve \emph{choice}. \emph{Implementation review} is served by the warehouse itself: every answer a screen gives is recorded in \texttt{fact\_scenario\_run} with its inputs, result and model version (Section~3.4), where it can be read back by query.
 
-\paragraph{Screen 4: Run history (Implementation review).}
-The history screen reads the run log, \texttt{fact\_scenario\_run}, back from the warehouse: the manager filters by model, selects two or more past runs, and sees a side-by-side comparison of their parameters and headline KPIs, with the full parameter sets expandable per run. This closes the loop on Simon's \emph{implementation} phase --- the manager can review what was tried, what the assumptions were, and what the outcomes were, before deciding which alternative to adopt.
+\paragraph{Overview (revenue manager).}
+Every element on this screen answers one question the revenue manager asks at the start of the day and leads to one decision (Table~\ref{tab:infodecision}). Last month against the same month a year earlier: revenue per available room (highlighted, the goal of the system), average rate, rooms sold and revenue, each with its change, and one sentence saying whether the rate or the rooms sold moved it. The coming four weeks: how many nights are full, busy or quiet, with links to Coming nights and Booking limits. The months ahead as they went last year (September--December): revenue per room, average rate, rooms sold, full nights, share of revenue from groups, and how many of 100 bookings held a week ahead arrive, with a one-line advice (``Often full: hold the rate'', ``Rooms to fill: welcome groups'') and buttons that open Rate for a month and Booking limits on that month. A chart compares revenue per room month by month with the year before; clicking a coming month opens its rate. Last, ``Recent decisions'' lists what the team saved, each with a ``Remove'' link that really deletes it. The top of the screen ends in a next step chosen from the figures --- for August, when 96.7\% of rooms sold is above the manager's full line of 95\%, ``rooms ran out before guests did, so only the rate can still grow'' with a button to Rate for a month --- and the same box under the four weeks leads to Booking limits. Elements that served no decision were removed in the final review: the all-time KPI strip, revenue by market segment, the all-time cancellation bar, daily occupancy by year and rooms sold by weekday (the last two remain available as analyses in Reports and in the warehouse).
 
-\paragraph{Screen 5: Explore data.}
-The screen is one explorer rather than a menu of operations: the manager picks the aggregation grain (day, month, quarter, or year) and the measure (realised revenue, room-nights sold, or ADR), then narrows the star schema with multi-select chips for market segment and room type --- all selected by default, with select-all and deselect-all actions and any subset allowed. The chart and the data table update together, so roll-up, slice, and dice are available through the same control surface without naming the operations; the day grain exposes the fact's booking-night grain. Section~4.2's SQL query set remains the documented demonstration of the classical operations.
 
-\paragraph{Screen 6: Model catalog.}
-A read-only screen that displays the directory rows of Section~3.4 as cards --- each model's identifier, purpose, classification, method, version, assumptions, and limitations, served by the same \texttt{/api/models} endpoint that exposes the \texttt{model\_catalog} the registry validates against. The directory duty ``\emph{catalogs and displays the directory of models}'' is thus met by the interface itself, not only by SQL queries.
+\begin{table}[H]
+\centering
+\caption{Each piece of information on the screens, the decision it serves, who uses it and where it comes from.}
+\label{tab:infodecision}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}p{0.27\textwidth} X p{0.14\textwidth} p{0.17\textwidth}@{}}
+\toprule
+\textbf{Shown} & \textbf{Decision it serves} & \textbf{Used by} & \textbf{Source} \\
+\midrule
+Revenue per room, rate, rooms sold: last month against a year earlier & Is the strategy working? Was the change from rate or from rooms sold? Sets the next goal. & Revenue manager & \texttt{v\_kpi\_monthly} \\
+Full, busy, quiet nights in the next four weeks & Which nights to protect, and where to check the booking limit. & Revenue manager & Forecast (M1) \\
+Months ahead: last year's revenue per room, full nights & Starting point of the monthly rate; whether groups are welcome. & Revenue manager & \texttt{v\_kpi\_monthly}, \texttt{v\_daily\_hotel} \\
+Share of revenue from groups & How much room groups already take in that month, before quoting one. & Revenue manager, Director of rooms & \texttt{fact\_room\_night} \\
+Bookings that arrive per 100 & The cancellation allowance behind the booking limit; warning when it drifts. & Revenue manager & \texttt{v\_booking} \\
+Nights nearly full (Forecast) & Nights where the rate is held and groups are quoted firmly. & Revenue manager & M1 \\
+Lowest rate by group size (Group quote) & What to counter-offer when the group will not pay the rate: fewer rooms. & Director of rooms & M2 \\
+Moved guests, usually 1 to 2 (Coming nights) & How many rooms to hold in another hotel if an overbooked night goes wrong. & Director of rooms & M4 \\
+Recent decisions & Shared record of what was decided, by whom and when. & All & saved work \\
+Reports (explorer) & Check a segment's trend before quoting or setting a goal. & Revenue manager & star schema \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Forecast (revenue manager).}
+The rooms expected each night over the coming one to eight weeks, drawn after the nights already sold, with three figures: the number of nights nearly full (95\% of rooms or more), rooms sold per night and the busiest night. The forecasting method is not a choice on the screen: the property's best method in the rolling backtest (Section~\ref{sec:modelperf}) is used everywhere, so the Forecast screen, Group quote, Groups this week and Coming nights always agree.
+
+\paragraph{Rate for a month (revenue manager, M5).}
+The manager picks a coming month (September--December 2017) and types a revenue-per-room goal as a rise on the same month of last year; the line under the box turns it into euros (15\% on EUR\,63.95 is EUR\,73.55 per room). Under it she says how much guests watch prices --- A little, As usual, A lot --- and the screen states what each means (``A 10\% higher rate sells about 5\% fewer rooms''). The three numbers behind the levels are the hotel's own estimates, kept in Settings (3, 5 and 7\% unless changed), because the data cannot measure how guests react. The answer is the average rate to set (Figure~\ref{fig:ui-pricing}): for the resort in October 2017, a 15\% rise needs EUR\,91.25 per room sold, labelled ``More than before'' because October never averaged more than EUR\,69.00 and the hotel's biggest yearly rise was about 15\%. A reading underneath says what that means in rooms (about 81\% of rooms would sell instead of 93\%) and what to do: try a lower goal until the rate stays within what the hotel has done. A goal of 5\% gives EUR\,76.07, ``In line with the past''. Underneath are the month last year and now, and the answer under the other two guest reactions (EUR\,84.25 and EUR\,138.78).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/4-application/rm_pricing_desk.png}
+\caption[Rate for a month]{Rate for a month. Inputs on the left; one answer on the right, compared with what the hotel has done before and with other guest reactions.}
+\label{fig:ui-pricing}
+\end{figure}
+
+\paragraph{Booking limits (revenue manager, M4).}
+For a coming month, the number of bookings to hold at most on each night, a week before the night, given that some guests cancel late or do not come (Figure~\ref{fig:ui-limits}). The inputs are the month, the cost of moving a guest to another hotel (Low, Usual, High --- by default 1.25, 1.5 and 2 times the month's average rate, which the revenue manager can change in Settings; the euro amount is written under the control) and an optional cost of servicing a room. For the resort in September 2017 the answer is 192 bookings for 187 rooms, with the reading ``about 97 in 100 bookings held a week ahead arrive; at 192, about 3 nights in 10 a guest has to be moved''. What it earns is stated for a month that fills like last year's, which had 26 full nights of 30: about EUR\,7{,}992 more than taking only as many bookings as rooms (about EUR\,307 a full night), after the cost of moving guests, with about 9 of the 26 nights on which a guest has to be moved, about 16 guests moved and EUR\,2{,}320 for moving them. A High cost moves the limit to 191 and halves the guests moved (EUR\,7{,}295, about 8 guests). The next step is to give the limit to reservations and look at the nearly full nights one by one in Coming nights, and a note says plainly that the limit is lower closer to the night and that it does not know the weekday or events.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/4-application/rm_booking-limits_desk.png}
+\caption{Booking limits for a coming month, stated as bookings, nights, guests and euros.}
+\label{fig:ui-limits}
+\end{figure}
+
+\paragraph{Today (director of rooms).}
+The director of rooms does not open on a form but on the morning's picture (Figure~\ref{fig:ui-today}), as property management systems give front-desk staff and managers different home screens~\cite{stayntouchdash}. It holds three things the person already owns: the next three nights, each with the rooms expected, the number of bookings at which to stop selling and a Full, Busy or Quiet label, with a reading that says whether one of them is expected to be full and what to do (check the bookings against the limit, line up a nearby hotel); the group requests kept from Group quote, each with a button that opens its quote filled in, and a reading that points to requests falling in the same week and sends the person to compare them; and the recent decisions, which can be removed. It shows no arrivals list or block pickup, which a real system would have and the extract cannot supply (Section~\ref{sec:limitations}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/4-application/dr_today_desk.png}
+\caption[Today, signed in as the director of rooms]{Today, signed in as the director of rooms: the nights just ahead and the group requests kept.}
+\label{fig:ui-today}
+\end{figure}
+
+\paragraph{Group quote (director of rooms and revenue manager, M2).}
+A group asks for rooms. The person types the arrival date, the nights and the rooms asked for (with steppers), optionally the rate the group offers, and under ``More about the group'' the group's extra spending and the cost of servicing a room; ``Work out the quote'' gives the answer (Figure~\ref{fig:ui-quote}). On a busy stay the answer is the \emph{lowest rate to quote}, with the largest discount from the individual rate, the night that decides the quote and, at the offered rate, how many rooms are worth giving. On a quiet stay the screen does not quote a meaningless floor: it opens the talk at the rate individual guests pay, labelled ``Plenty of empty rooms'', and says that any rate above the cost of servicing a room is worth taking. The reading under the answer sets the offer against the lowest rate and the individual rate (``The group offers EUR\,60.00, 11\% below the EUR\,67.12 individual guests pay'') and gives the next step; a form that has just opened is empty, and the request can be kept under a group name. A note reminds the person that groups booking that far ahead use about 8 of every 10 rooms they ask for --- the pickup share already in the rate --- and to put a release date and a penalty for unused rooms in the contract.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/4-application/dr_group-quote_desk.png}
+\caption[Group quote, signed in as the director of rooms]{Group quote, signed in as the director of rooms: a quiet October stay opens the talk at the individual rate.}
+\label{fig:ui-quote}
+\end{figure}
+
+\paragraph{Groups this week (director of rooms and revenue manager, M3).}
+Several groups want the same week. The person enters each group on a row (arrival, nights, rooms, room type, rate asked) and presses ``Compare the groups''. Every row is marked ``Put first'' or ``Needs at least EUR\,X'', a one-sentence summary names the groups to put first, a strip gives the value of one room on each night of the week (``quote no night below its number''), and three figures give the expected revenue of the week (EUR\,54{,}444 in Figure~\ref{fig:ui-week}), the part from the groups and the part from individual guests. Under the verdict, a next step names the group to counter and the rate to ask (``Counter School trip at EUR\,28''), with a button that opens Group quote on that request; a row can be removed with its bin icon. The groups are not typed again: each request kept from Group quote (``Keep request) appears in a list at the top, and one click adds it to the comparison. Figure~\ref{fig:ui-week} shows four kept requests compared: Conference group, Coach tour and Sports team go first, and School trip would need at least EUR\,27.61 instead of the EUR\,20 it offers.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/4-application/rm_groups-week_desk.png}
+\caption[Groups this week]{Groups this week: which groups to put first, what the others would need to pay, and what a room is worth each night.}
+\label{fig:ui-week}
+\end{figure}
+
+\paragraph{Saving work, and a warning when guests arrive more often.}
+Booking limits, Rate for a month and Groups this week end with ``Save decision'', which keeps a one-sentence summary with the person's name and the time; Group quote keeps the whole request. The Overview lists the latest decisions for the team. A saved decision can be removed from the Overview, and removing a kept request also removes the decisions made from it, so nothing is left pointing at it; saving the same decision twice keeps one record. The saved work is stored in its own small file beside the warehouse, so a data refresh never erases it. On Booking limits the monthly figures are stated as what the limit earns if the hotel fills, next to the number of nights that filled in the same month a year earlier; when fewer than ten did (November and December), a note says the limit will rarely apply and that the gain will be much smaller. Booking limits also compares the arrival share of the last three months with the same three months a year earlier: when guests now arrive at least two in a hundred more often, it warns and gives the lower limit that share implies (for Lisbon: 242 instead of 231 at the figure in force). This is the replay loss of the second hotel (Section~\ref{sec:decisioneval}) turned into a signal the manager sees before the limit is set.
+
+\paragraph{Coming nights (director of rooms and revenue manager, M1 + M4).}
+The director of rooms, whose front office desk checks arrivals and overbooked nights at the start of each day~\cite{cloudbedsdaily}, watches the coming nights on one screen (Figure~\ref{fig:ui-nights}). At the top, a reading of the fortnight (``2 nights are expected to be full, the busiest Sat 9 Sept with 182 of 187 rooms; the limit is 188 for tomorrow and 197 for the night 14 days ahead'') and a button that shows the busiest night. Below it, the next fourteen nights, each with the rooms expected (``173 of 187''), the number of bookings at which to stop selling and a label --- Full, Busy or Quiet. Choosing a night shows, on the right (below on a phone), the limit for that night, how often a guest may have to be moved (``about 2 in 10''), how many guests would usually have to be placed elsewhere (``usually about 1'') and the cost per moved guest, which the revenue manager sets in Settings. The night's limit is M4 evaluated for that night's month and its days ahead, so it equals the monthly limit on the same terms (a consistency test, Section~\ref{sec:usereval}); a note under the table says the limit rises the further away the night is, and that it does not know the weekday or events.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/4-application/dr_nights_desk.png}
+\caption{Coming nights, signed in as the director of rooms.}
+\label{fig:ui-nights}
+\end{figure}
+
+\paragraph{Reports (revenue manager).}
+One explorer over the star schema. The person picks ``Show by'' (day, month, quarter, year) and ``Show'' (revenue, rooms sold, average rate, revenue per room), and narrows by market segment and room type with chips --- all selected by default; double-clicking a chip keeps only that one. At the top a reading compares the last twelve months with the twelve before for the guests chosen (for all guests: EUR\,5{,}466{,}955, up 19.3\%; rooms sold up 8.3\%; average rate EUR\,96.68, up 10.2\%), says in words which of the two moved the revenue, and offers the next step --- Rate for a month, or Group quote when only Groups is chosen, starting from the average rate shown. The chart carries its total beside the title, and the figures table has a column against the same day or month a year earlier (not for quarters and years, whose first and last periods are partial). Revenue per room, for a chosen segment or room type, is that part's share of the revenue per room of the whole hotel, and the screen says so. Roll-up, drill-down, slice and dice are therefore available without naming them; Section~4.1's SQL queries remain the documented demonstration of the classical operations.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/4-application/rm_olap_desk.png}
+\caption[Reports: the trend of all guests over the last twelve months]{Reports: the trend of all guests over the last twelve months, with the reading and its next step above the chart.}
+\label{fig:ui-olap}
+\end{figure}
+
+\paragraph{Settings (revenue manager and director of rooms).}
+The numbers the manager would otherwise have to accept are the hotel's own to set: from what share of the rooms expected a night counts as full or quiet (95\% and 70\% by default; the director of rooms sees only this part), how many rooms a 10\% higher rate loses at each of the three guest reactions, and what moving a guest costs at Low, Usual and High (times the night's average rate). They are kept in the browser, and every screen that uses one follows it.
+
+\paragraph{What the two roles share, and what is their own.}
+The director of rooms and the revenue manager open the same Group quote, Groups this week and Coming nights, deliberately: the two jointly decide which groups to take~\cite{noone2011}, so a group must get the same floor rate and the same ``put first'' answer on both screens, which the consistency tests of Section~\ref{sec:usereval} check. What is each role's own is the entry point, the menu, the scope of Settings and the words around the numbers (Table~\ref{tab:roleshare}).
+
+\begin{table}[H]
+\centering
+\caption{Shared tools and each role's own parts.}
+\label{tab:roleshare}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.24\textwidth} X X@{}}
+\toprule
+ & \textbf{Revenue manager} & \textbf{Director of rooms} \\
+\midrule
+Starts from & Overview: last month, the four weeks ahead, the months ahead & Today: the next three nights and the group requests kept \\
+Own screens & Forecast, Rate for a month, Booking limits, Reports & Today \\
+Shared screens & \multicolumn{2}{c}{Group quote, Groups this week, Coming nights (same numbers for both)} \\
+Settings & Full and quiet lines, price reaction, cost of moving a guest & Full and quiet lines; the cost of moving a guest is shown as set by the revenue manager \\
+Hotels & Both properties & The resort only \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Phones and dark mode.}
+Every screen is laid out for a 390-pixel phone (inputs above the answer, tables that fit the width; Figure~\ref{fig:ui-phone}) and has a dark theme for night shifts; both are part of the automated checks (Section~\ref{sec:usereval}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.3\textwidth]{figures/4-application/dr_nights_phone.png}
+\caption{Coming nights on a phone.}
+\label{fig:ui-phone}
+\end{figure}
 
 \paragraph{Design principle: the interface owns no model logic.}
-Every computation goes through the same \texttt{run\_model()} registry that the scripts and tests use; the frontend code contains only display logic. This separation means the interface cannot drift from the models --- it cannot show a number that the registry did not produce --- and it enforces the ``\emph{supports, not replaces}'' principle: the interface displays assumptions and their consequences, and the decision remains the manager's.
+Every number on a screen comes from the same \texttt{run\_model()} registry that the scripts and tests use; the frontend contains only display logic and the words around the numbers. The interface therefore cannot drift from the models, and it keeps the ``\emph{supports, not replaces}'' principle: the screen gives the number to act on and the consequences of acting on it; the rate is still negotiated, the limit still set, by people.

@@ -65,8 +65,17 @@ stringstyle=\color{mauve},
 breaklines=true, breakatwhitespace=true, tabsize=3, numbers=left, stepnumber=1,
 numbersep=5pt, firstnumber=1, numberfirstline=true}
 
-% biblatex with IEEE style
-\usepackage[backend=biber, style=ieee, sorting=none]{biblatex}
+% References: IEEE style, numbered alphabetically by author, year and title (as in the capstone report).
+\usepackage[backend=biber, style=ieee, sorting=nyt]{biblatex}
+% The entries are smaller than the 12 pt body text; the minimum for small text is 8 pt.
+\renewcommand*{\bibfont}{\normalfont\footnotesize}
+\AtEveryBibitem{%
+  \clearfield{issn} % Remove issn
+  \clearfield{doi} % Remove doi
+  \ifentrytype{online}{}{% Remove url except for @online
+    \clearfield{url}
+  }
+}
 
 % Give bibliography lines a little extra stretch (long reference entries otherwise overfull)
 \appto{\bibsetup}{\emergencystretch=1.5em}
@@ -93,3 +102,8 @@ numbersep=5pt, firstnumber=1, numberfirstline=true}
 % Guide boxes and TikZ diagram styles
 \input{styles/guide}
 \input{styles/diagrams}
+
+% Links and the properties of the PDF. hyperref comes after the packages it changes.
+\usepackage{hyperref}
+\hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true}
+\hypersetup{pdftitle={\reporttitle},pdfauthor={\reportauthor}} % values come from metadata.tex

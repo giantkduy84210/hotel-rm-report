@@ -1,59 +1,46 @@
 \begin{titlepage}
     \begin{tikzpicture}[remember picture, overlay, inner sep=0, outer sep=0]
         \draw[blue!70!black, line width=4pt]
-            ([xshift=-1.5cm,yshift=-2cm]current page.north east) coordinate (A)
-            -- ([xshift=1.5cm,yshift=-2cm]current page.north west) coordinate (B)
-            -- ([xshift=1.5cm,yshift=2cm]current page.south west) coordinate (C)
-            -- ([xshift=-1.5cm,yshift=2cm]current page.south east) coordinate (D) -- cycle;
-        \draw ([yshift=0.5cm,xshift=-0.5cm]A) -- ([yshift=0.5cm,xshift=0.5cm]B)
-            -- ([yshift=-0.5cm,xshift=0.5cm]B) -- ([yshift=-0.5cm,xshift=-0.5cm]B)
-            -- ([yshift=0.5cm,xshift=-0.5cm]C) -- ([yshift=0.5cm,xshift=0.5cm]C)
-            -- ([yshift=-0.5cm,xshift=0.5cm]C) -- ([yshift=-0.5cm,xshift=-0.5cm]D)
-            -- ([yshift=0.5cm,xshift=-0.5cm]D) -- ([yshift=0.5cm,xshift=0.5cm]D)
-            -- ([yshift=-0.5cm,xshift=0.5cm]A) -- ([yshift=-0.5cm,xshift=-0.5cm]A)
-            -- ([yshift=0.5cm,xshift=-0.5cm]A);
-        \draw ([yshift=-0.3cm,xshift=0.3cm]A) -- ([yshift=-0.3cm,xshift=-0.3cm]B)
-            -- ([yshift=0.3cm,xshift=-0.3cm]B) -- ([yshift=0.3cm,xshift=0.3cm]B)
-            -- ([yshift=-0.3cm,xshift=0.3cm]C) -- ([yshift=-0.3cm,xshift=-0.3cm]C)
-            -- ([yshift=0.3cm,xshift=-0.3cm]C) -- ([yshift=0.3cm,xshift=0.3cm]D)
-            -- ([yshift=-0.3cm,xshift=0.3cm]D) -- ([yshift=-0.3cm,xshift=-0.3cm]D)
-            -- ([yshift=-0.3cm,xshift=-0.3cm]A) -- ([yshift=0.3cm,xshift=0.3cm]A)
-            -- ([yshift=-0.3cm,xshift=0.3cm]A);
+            ([xshift=1.5cm,yshift=-2cm]current page.north west)
+            rectangle
+            ([xshift=-1.5cm,yshift=2cm]current page.south east);
+        \draw[blue!70!black, line width=1.5pt]
+            ([xshift=1.5cm+0.13cm,yshift=-2cm-0.13cm]current page.north west)
+            rectangle
+            ([xshift=-1.5cm-0.13cm,yshift=2cm+0.13cm]current page.south east);
     \end{tikzpicture}
-    \vspace{0.25cm}
+    \vspace{0.6cm}
     \begin{center}
-        \textbf{VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY}\\
-        \vspace{0.05cm}
-        \textbf{HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY}\\
-        \vspace{0.05cm}
-        \textbf{FACULTY OF COMPUTER SCIENCE AND ENGINEERING} \\
+        {\large\textbf{VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY}}\\[0.12cm]
+        {\large\textbf{HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY}}\\[0.12cm]
+        {\large\textbf{FACULTY OF COMPUTER SCIENCE AND ENGINEERING}}
     \end{center}
-    \vspace{0.55cm}
-    \begin{figure}[h!]
-        \begin{center}
-            \includegraphics[scale=0.5]{hcmut.png}
-        \end{center}
-    \end{figure}
-    \vspace{0.55cm}
+    \vspace{0.6cm}
+    \begin{center}
+        \includegraphics[width=3.8cm]{hcmut.png}
+    \end{center}
+    \vspace{0.6cm}
     \begin{center}
         \parbox{0.9\linewidth}{\centering
-            {\Large \textbf{\coursename{} (\coursecode)}}\\[0.3cm]
-            \rule{0.85\linewidth}{0.5pt}\\[0.4cm]
-            {\Large \textbf{\reportkind\ifdefempty{\reportphase}{}{ -- \reportphase}}}\\[0.3cm]
-            {\Large \textbf{\textit{``\reporttitle''}}}
-            \\[0.4cm]
+            {\Large \textbf{\coursename{}}}\\[0.15cm]
+            {\Large \textbf{(\coursecode)}}\\[0.5cm]
+            \rule{0.85\linewidth}{0.5pt}\\[0.5cm]
+            {\LARGE \textbf{\reportkind\ifdefempty{\reportphase}{}{ -- \reportphase}}}\\[0.5cm]
+            {\Large \textbf{\textit{``\reporttitle''}}}\\[0.7cm]
             \rule{0.85\linewidth}{0.5pt}
         }
-        \vspace{1cm}
-        \newcommand{\stackedlines}[1]{\begin{tabular}[t]{@{}l@{}}#1\end{tabular}}
-        \begin{tabular}{r l}
-            \textbf{Supervisor:} & \stackedlines{\reportadvisors} \\
-                                 &                                \\
-            \textbf{Students:} & \stackedlines{\reportstudents} \\
+    \end{center}
+    \vspace{0.7cm}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.35}
+        \begin{tabular}{@{}r@{\hspace{0.35cm}}l@{}}
+            \textbf{Supervisor} & : \hspace{0.1cm}\begin{tabular}[t]{@{}l@{}}\reportadvisors\end{tabular} \\[0.5cm]
+            \textbf{Students}   & : \hspace{0.1cm}\begin{tabular}[t]{@{}l@{}}\reportstudents\end{tabular} \\
         \end{tabular}
     \end{center}
-    \vspace{4.25cm}
+    \vfill
     \begin{center}
         \textbf{\reportplace{} $-$ \reportyear}
     \end{center}
+    \vspace{0.6cm}
 \end{titlepage}

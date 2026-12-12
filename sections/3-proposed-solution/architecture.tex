@@ -1,32 +1,34 @@
 \subsection{DSS Architecture}
 
 \paragraph{Overview.}
-The proposed system follows the classical four-component DSS architecture of Turban et al.~\cite{turban2011}: a \emph{data management subsystem} (the data warehouse and its ETL pipeline), a \emph{model management subsystem} (the model base and its management software---our assigned topic, detailed in Section~3.4), a \emph{user interface subsystem} (an interactive web application), and a \emph{knowledge-based subsystem} (domain knowledge recorded as structured metadata). Figure~\ref{fig:architecture} shows how the components fit together.
+The proposed system follows the classical four-component DSS architecture of Turban et al.~\cite{turban2011}: a \emph{data management subsystem} (the data warehouse and its ETL pipeline), a \emph{model management subsystem} (the model base and its management software---detailed in Section~3.4), a \emph{user interface subsystem} (an interactive web application), and a \emph{knowledge-based subsystem} (domain knowledge recorded as structured metadata). Figure~\ref{fig:architecture} shows how the components fit together.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=0.75, every node/.style={transform shape},
-  sysbox/.append style={minimum width=2.6cm, minimum height=1.15cm}]
-  \node[sysbox] (src)  {Source data\\ \scriptsize (Antonio et al.)};
-  \node[sysbox] (etl)  [right=0.6cm of src] {ETL pipeline\\ \scriptsize clean $\cdot$ conform $\cdot$ load};
-  \node[sysbox] (dw)   [right=0.6cm of etl] {Data warehouse\\ \scriptsize DuckDB star schema};
-  \node[sysbox] (api)  [right=0.6cm of dw] {API service\\ \scriptsize FastAPI (REST)};
-  \node[sysbox] (ui)   [right=0.6cm of api] {Web application\\ \scriptsize Next.js, six screens};
-  \node[sysbox] (user) [right=0.6cm of ui] {Revenue\\ manager};
-  \node[sysbox] (mb)   [below=1.05cm of dw] {Model base M1--M5\\ \scriptsize \texttt{model\_catalog}};
-  \node[sysbox] (run)  [below=1.05cm of ui] {\texttt{fact\_scenario\_run}\\ \scriptsize run history};
+\begin{tikzpicture}[font=\small,
+  sysbox/.append style={minimum width=4.3cm, minimum height=1.7cm, text width=4.1cm, inner sep=3pt},
+  role/.style={rectangle, draw=teal!70!black, thick, rounded corners=3pt, fill=white, align=center, minimum width=3cm, minimum height=1cm},
+  src/.style={rectangle, draw=black!70, thick, rounded corners=3pt, fill=black!75, text=white, align=center, minimum width=3cm, minimum height=1.2cm},
+  lbl/.style={font=\footnotesize, fill=white, inner sep=1pt}]
+  \node[src] (src) {Source data\\ \footnotesize (Antonio et al.)};
+  \node[sysbox] (dw) [right=1.5cm of src] {\textbf{Data warehouse}\\ \footnotesize pandas ETL with six quality gates; DuckDB star schema; SQL KPIs};
+  \node[sysbox] (mb) [right=1.7cm of dw] {\textbf{Model base (MBMS)}\\ \footnotesize M1--M5 behind one \texttt{run\_model()}; \texttt{fact\_scenario\_run}};
+  \node[sysbox] (ui) [below=2.2cm of dw] {\textbf{User interface}\\ \footnotesize Next.js web app over a FastAPI service; sign-in, one app per role};
+  \node[sysbox] (ks) [below=2.2cm of mb] {\textbf{Knowledge support}\\ \footnotesize \texttt{model\_catalog}: purpose, assumptions, limits};
+  \node[role] (rm) [below left=0.2cm and 1.0cm of ui, xshift=-1.1cm, yshift=0.6cm] {Revenue manager\\ \footnotesize plan the month, groups};
+  \node[role] (op) [below=0.45cm of rm] {Director of rooms\\ \footnotesize quote, coming nights};
 
-  \draw[arrow] (src) -- (etl);
-  \draw[arrow] (etl) -- (dw);
-  \draw[arrow] (dw) -- node[label, above]{KPIs} (api);
-  \draw[arrow] (api) -- node[label, above]{REST} (ui);
-  \draw[arrow] (ui) -- node[label, above]{what-if} (user);
-  \draw[arrow] (dw) -- node[label, right]{queries} (mb);
-  \draw[arrow] (mb) -- node[label, above]{results} (api);
-  \draw[arrow] (mb) -- node[label, above]{log} (run);
-  \draw[dasharrow] (run) -- node[label, right]{read back} (ui);
+  \draw[arrow] (src) -- node[lbl, above=1pt, fill=none]{ETL} (dw);
+  \draw[arrow] ([yshift=3.5mm]dw.east) -- node[lbl, above=1pt, fill=none]{inputs} ([yshift=3.5mm]mb.west);
+  \draw[arrow] ([yshift=-3.5mm]mb.west) -- node[lbl, below=1pt, fill=none]{run log} ([yshift=-3.5mm]dw.east);
+  \draw[arrow] (dw.south) -- node[lbl, right=2pt, align=left, fill=none]{KPIs, OLAP\\ \scriptsize read-only, via API} (ui.north);
+  \draw[arrow, <->] ([xshift=-6mm]mb.south) -- ++(0,-0.0) -- ([xshift=-6mm]mb.south |- ui.north) -- node[lbl, above, sloped, fill=none]{request / result} ([xshift=1.3cm]ui.north);
+  \draw[arrow, <->] ([xshift=6mm]mb.south) -- node[lbl, right=2pt, fill=none]{register / read} ([xshift=6mm]ks.north);
+  \draw[arrow] (ks.west) -- node[lbl, above=1pt, align=center, fill=none]{assumptions,\\ limits} (ui.east);
+  \draw[arrow, <->] (rm.east) -- ([yshift=3mm]ui.west);
+  \draw[arrow, <->] (op.east) -- ([yshift=-3mm]ui.west);
 \end{tikzpicture}
-\caption{Overall architecture of the proposed DSS. Solid arrows show the data and control flow; the dashed arrow shows the scenario-comparison screen reading back past runs.}
+\caption[Overall architecture of the proposed DSS]{Overall architecture of the proposed DSS. Arrows show the data and control flow; the two-way arrows are request and result exchanges. The user interface reads the warehouse and the model catalog but writes nothing to them: every run is logged by the model base.}
 \label{fig:architecture}
 \end{figure}
 
@@ -34,13 +36,13 @@ The proposed system follows the classical four-component DSS architecture of Tur
 The foundation is a Kimball-style data warehouse built with DuckDB from the booking dataset of Antonio et al.~\cite{antonio2019}. A separate warehouse is necessary because the operational source behaves like an online transaction processing (OLTP) system: it records individual booking transactions as they occur and is not organised to answer analytical questions such as ``\emph{how did the resort's August occupancy and ADR evolve by market segment over two years?}''. The data warehouse, by contrast, \emph{remembers}: it integrates and reorganises historical transactions into the dimensional star schema of Section~3.2, whose facts can be rolled up, drilled down, sliced, and diced along the analytical dimensions. The extract--transform--load (ETL) pipeline cleans the source records, conforms them into the dimensions, and asserts referential integrity and reconciliation totals before the warehouse is accepted~\cite{kimball2013,hoffer2016}.
 
 \paragraph{Model management subsystem.}
-The model base contains the five quantitative models of Section~3.3: demand forecasting (M1), the Littlewood group decision rule (M2), linear-programming allocation (M3), overbooking (M4), and pricing goal seeking (M5). Turban et al. characterise the model management software as a module with capabilities analogous to those of a DBMS, but applied to models rather than to data~\cite{turban2011}. We take this analogy literally and implement the model base itself as \emph{database tables}: a \texttt{model\_catalog} that stores each model's metadata (purpose, variable roles, assumptions, limitations) and a \texttt{fact\_scenario\_run} table that records every execution. This design is the subject of Section~3.4.
+The model base contains the five quantitative models of Section~3.3: demand forecasting (M1), the group quote (M2), week allocation by mixed-integer programming (M3), booking limits (M4), and the rate for a revenue goal by goal seeking (M5). Turban et al. characterise the model management software as a module with capabilities analogous to those of a DBMS, but applied to models rather than to data~\cite{turban2011}. We take this analogy literally and implement the model base itself as \emph{database tables}: a \texttt{model\_catalog} that stores each model's metadata (purpose, variable roles, assumptions, limitations) and a \texttt{fact\_scenario\_run} table that records every execution. This design is the subject of Section~3.4.
 
 \paragraph{User interface subsystem.}
-The revenue manager interacts with the system through a web application with six screens: a KPI dashboard (RevPAR, ADR, occupancy, and the cancellation rate, with fixed analytic panels), a forecasting screen, a decision screen with two role views --- a four-tab planning view (group decision, allocation, overbooking, pricing) and an operations desk that applies the plan (group counter-offers, arrival-night booking limit and walk exposure), a run-history screen that reads previous runs back from the warehouse, an explore screen that labels the classical OLAP operations by the question each answers (By period, By segment, Segment trend, Room type $\times$ month) and applies roll-up, drill-down, slice, and dice directly to the star schema, and a model-catalog screen that displays the directory rows of Section~3.4. The application is a Next.js frontend talking to a FastAPI REST service that wraps the \texttt{run\_model()} registry over a typed API contract. The interface supports the three analysis modes that Turban et al. identify as core DSS capabilities~\cite{turban2011}: \emph{what-if analysis} (change a parameter, observe the projected KPIs), \emph{sensitivity analysis} (one-way sensitivity curves showing how the answer moves with each parameter), and \emph{goal seeking} (invert the pricing model to find the rate that achieves a target RevPAR).
+Hotel staff reach the system through a web application in which each person signs in and sees only the screens of their job (Section~4.3): the revenue manager has an overview, the forecast, the rate for a month, booking limits, the group screens, the coming nights and reports; the director of rooms, who runs reservations and the front office, has the group quote, the groups of the week and the coming nights. Every screen asks one question in hotel words and answers in rooms, nights, guests and euros; the statistical detail stays in the model base and in this report. The application is a Next.js frontend talking to a FastAPI REST service that wraps the \texttt{run\_model()} registry over a typed API contract. It supports the three analysis modes that Turban et al. identify as core DSS capabilities~\cite{turban2011} without naming them: \emph{what-if analysis} (change an input, see the answer move), \emph{sensitivity analysis} (the answer under other assumptions shown beside it, such as other guest reactions to price or another cost of moving a guest), and \emph{goal seeking} (the rate that reaches a revenue goal).
 
 \paragraph{Knowledge-based subsystem.}
 Rather than a full expert system, the knowledge component is deliberately lightweight: the domain knowledge that would otherwise be scattered across code comments is recorded as structured, queryable metadata. This includes the month-of-year demand profile, the classification of market segments into group versus transient business, the documented assumptions of every model (walk cost, price elasticity), and the capacity-estimation rule described in Section~3.2. Encoding these as data rather than code means every assumption is visible to the decision maker in the interface, and every result can be traced back to the assumptions that produced it.
 
 \paragraph{A compound DSS covering all decision phases.}
-In the taxonomy of Turban et al.~\cite{turban2011}, the system is a compound DSS: its dashboard is data-driven (OLAP over the star schema), while its optimisation and decision screens are model-driven. Mapping the architecture onto Simon's four phases of decision making confirms the coverage of the problem defined in Section~2: \emph{intelligence} is served by the dashboard queries over the warehouse; \emph{design} is served by the model base, which generates candidate pricing, allocation, and overbooking alternatives; \emph{choice} is served by the optimisation and goal-seeking runs that rank those alternatives on projected RevPAR; and \emph{implementation review} is served by the scenario run log, which preserves every parameter set and outcome so that past decisions can be audited and learned from.
+In the taxonomy of Turban et al.~\cite{turban2011}, the system is a compound DSS: its dashboard is data-driven (OLAP over the star schema), while its decision screens are model-driven. Mapping the architecture onto Simon's four phases of decision making confirms the coverage of the problem defined in Section~2: \emph{intelligence} is served by the dashboard queries over the warehouse; \emph{design} is served by the model base, which generates candidate pricing, allocation, and overbooking alternatives; \emph{choice} is served by the optimisation and goal-seeking runs that rank those alternatives on projected RevPAR; and \emph{implementation review} is served by the scenario run log, which preserves every parameter set and outcome so that past decisions can be audited and learned from.

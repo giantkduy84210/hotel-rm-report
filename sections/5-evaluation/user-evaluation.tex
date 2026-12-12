@@ -1,0 +1,59 @@
+\subsection{Can a Person Do the Job With It?}\label{sec:usereval}
+
+The development-theory assessment of an implemented system asks whether it operates properly and whether its benefits are within expectations~\cite{turban2011}. Section~\ref{sec:decisioneval} addressed the benefit; this section addresses the operation from the user's side --- whether the person who does a job can do it with the application, in their own words, on their own device.
+
+\paragraph{Traceability: every job has a screen and evidence.}
+Table~\ref{tab:traceability} maps each job of Section~2 to the role that does it, the screen that answers it and the automated evidence behind the answer. No job lacks evidence.
+
+\begin{table}[H]
+\centering
+\caption{From job to screen to evidence.}
+\label{tab:traceability}
+\small
+\begin{tabularx}{\textwidth}{@{}X l l X@{}}
+\toprule
+\textbf{Job} & \textbf{Role} & \textbf{Screen} & \textbf{Evidence} \\
+\midrule
+Quote a rate to a group & Director of rooms, RM & Group quote & task T1; golden test of M2; Section~\ref{sec:decisioneval} \\
+Choose which groups come first in a week & Director of rooms, RM & Groups this week & task T2; integer program equals brute force; lone group equals the quote \\
+Set the booking limit for a month & RM & Booking limits & task T3; monthly result recomputed by hand; replay \\
+Know when to stop selling a coming night & Director of rooms & Coming nights & task T5; night limit equals monthly limit \\
+Set the average rate for a revenue goal & RM & Rate for a month & task T4; golden test of M5 \\
+See the rooms expected & RM & Forecast & 13-window rolling backtest; screen total equals the API \\
+See how the hotel is doing & RM & Overview, Reports & screen figures equal direct sums over the fact tables \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Five tasks in the browser.}
+A browser script performs five hotel tasks the way a person would: it opens the application signed out, signs in with the account of the person who does the job (three steps), opens the screen from the menu, types and clicks, and reads the answer on the screen. Every click or typed field counts as a step; the reference answer is taken from the API in the same run (Table~\ref{tab:tasks}). All five tasks finish with the reference answer, in 4 to 9 steps. The four groups of T2 were kept earlier from Group quote, so the revenue manager picks them from a list instead of typing them again (9 steps, against 21 when the details had to be typed). The times are the machine's, not a person's.
+
+\begin{table}[H]
+\centering
+\caption{Five tasks performed in the browser as the signed-in user.}
+\label{tab:tasks}
+\small
+\begin{tabularx}{\textwidth}{@{}X l r X@{}}
+\toprule
+\textbf{Task} & \textbf{Account} & \textbf{Steps} & \textbf{Answer on screen (equal to the reference)} \\
+\midrule
+T1. A group of 25 rooms for 3 nights from 12 Oct 2017 offers EUR\,70: what to quote, and how many rooms? & Director of rooms & 9 & quiet stay: open at the individual rate; all 25 rooms \\
+T2. Four groups want the week of 9 Oct 2017: which first, and what must the others pay? & Revenue manager & 9 & groups 1--3 first; group 4 needs at least EUR\,27.61 \\
+T3. How many bookings to take each night of September 2017, and what does it earn? & Revenue manager & 5 & 192 bookings; +EUR\,7{,}992 \\
+T4. Revenue per room +15\% in October 2017: which average rate? & Revenue manager & 6 & EUR\,91.25 (84.25 / 138.78) \\
+T5. When to stop taking bookings for Thursday 7 September 2017? & Director of rooms & 5 & 192 bookings \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Words.}
+An automated scan reads every main screen, for every role, at desktop width in the light theme and at phone width in the dark theme, after the answer is shown, and looks for statistical and technical words (probability, distribution, model, method, forecast-method names, data, warehouse, and similar). It finds none. The same check is part of the application's smoke suite (29 of 29 checks pass), which also confirms that a wrong password is refused, that each role sees only its own menu and that a screen outside the role cannot be opened.
+
+\paragraph{Consistency between screens.}
+Six automated tests check that the same question gets the same answer wherever it is asked: the Overview figures equal direct sums over the fact tables (both hotels); the Forecast screen, Group quote and Groups this week use the same forecasting method (both hotels); the monthly booking limit equals the limit of a night in that month on the same terms; and a group alone in a week gets exactly the group quote's rate. A further test checks that every decision screen refuses a date before today.
+
+\paragraph{Usability walk-through.}
+The team walked through the five tasks against a checklist of ten usability principles (status visible, the user's language, user control, consistency, error prevention, recognition rather than recall, flexibility, minimal design, recovery from errors, help). The issues found and fixed were: server messages in technical words, rewritten in hotel words; a 19-pixel horizontal overflow on a 390-pixel phone; and a quiet stay quoted at an implausibly low floor, now opened at the individual rate. Decisions and kept requests could not be removed; they now can, and removing a request also removes what was decided from it. One remains: there is no step-by-step help. No hotel staff have tested the system; a test with as few as five users is known to find most usability problems~\cite{nng2000five} and is the first step of future work.
+
+\paragraph{Engineering checks.}
+Beneath the screens, 130 automated tests pass: known-answer instances for every model, parameter and result contracts, golden numbers, the consistency tests above, and the parity between the Python result contracts and the TypeScript types the frontend reads, so an undeclared result key fails the build. The six ETL quality gates pass on every rebuild (Section~4.1).

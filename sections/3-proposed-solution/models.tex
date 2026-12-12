@@ -6,10 +6,10 @@ The models are not built on the raw CSV extract but on the warehouse of Section~
 \subsubsection{The modelling framework}
 
 \paragraph{The four variable types.}
-The course requires every model to declare four variable roles~\cite{turban2011}. \emph{Decision variables} ``\emph{can be changed and manipulated by the decision maker, [and] correspond to the decisions to be made}''; \emph{uncontrollable variables (parameters)} ``\emph{affect the result of a decision but [are] not under the control of the decision maker}''; \emph{intermediate variables} ``\emph{contain the values of intermediate outcomes}''; and \emph{result variables} ``\emph{express the result of a decision, usually one of the goals of a decision-making problem}''. The book generalises this into the structure of every quantitative model (Figure~4.1): decision variables, uncontrollable variables, and parameters enter, are combined by mathematical relationships into intermediate variables, and produce the results~\cite{turban2011}. Every model below follows exactly this declaration discipline: for each model, Table~\ref{tab:m1vars}--\ref{tab:m5vars} assigns every quantity a role and a symbol before any prose description is given.
+Every model declares four variable roles~\cite{turban2011}. \emph{Decision variables} ``\emph{can be changed and manipulated by the decision maker, [and] correspond to the decisions to be made}''; \emph{uncontrollable variables (parameters)} ``\emph{affect the result of a decision but [are] not under the control of the decision maker}''; \emph{intermediate variables} ``\emph{contain the values of intermediate outcomes}''; and \emph{result variables} ``\emph{express the result of a decision, usually one of the goals of a decision-making problem}''. The book generalises this into the structure of every quantitative model (Figure~4.1): decision variables, uncontrollable variables, and parameters enter, are combined by mathematical relationships into intermediate variables, and produce the results~\cite{turban2011}. Every model below follows exactly this declaration discipline: for each model, Table~\ref{tab:m1vars}--\ref{tab:m5vars} assigns every quantity a role and a symbol before any prose description is given.
 
 \paragraph{Influence diagrams: the formal definition.}
-An influence diagram is ``\emph{a graphical representation of a model}'' --- ``\emph{a model of a model}''~\cite{turban2011} --- used ``\emph{to assist in model design, development, and understanding}'', in which ``\emph{influence refers to the dependency of a variable on the level of another variable}''~\cite{co4031slides}. The formal definition we follow is Shachter's~\cite{shachter1986}. An influence diagram is a network consisting of a directed graph $G = (N, A)$ with associated node sets and functions, whose node set $N$ is partitioned into three disjoint sets --- decision nodes $D$, chance nodes $C$, and value nodes $V$. There is at most one value node $v \in V$, drawn as a rounded rectangle, which represents the objective to be maximised in expectation. There are zero or more chance nodes in $C$, shown as ellipses, representing random variables (uncertain quantities). There may be zero or more decision nodes in $D$, drawn as rectangles, corresponding to the choices available to the decision maker. The arcs take their meaning from their target: arcs into utility and chance nodes are \emph{conditional} and represent probabilistic dependence (for deterministic intermediates: functional dependence); arcs into decision nodes are \emph{informational} and imply time precedence --- the source is known when the decision is made~\cite{shachter1986}. Figure~\ref{fig:idlegend} fixes the drawing conventions used for every diagram in this section.
+An influence diagram is ``\emph{a graphical representation of a model}'' --- ``\emph{a model of a model}''~\cite{turban2011} ; influence refers to the dependency of a variable on the level of another variable. The formal definition we follow is Shachter's~\cite{shachter1986}. An influence diagram is a network consisting of a directed graph $G = (N, A)$ with associated node sets and functions, whose node set $N$ is partitioned into three disjoint sets --- decision nodes $D$, chance nodes $C$, and value nodes $V$. Value nodes $v \in V$ are drawn as rounded rectangles and represent quantities computed from their predecessors, up to the final result to be maximised in expectation; a diagram may hold several. There are zero or more chance nodes in $C$, shown as ellipses, representing random variables (uncertain quantities). There may be zero or more decision nodes in $D$, drawn as rectangles, corresponding to the choices available to the decision maker. The arcs take their meaning from their target: arcs into utility and chance nodes are \emph{conditional} and represent probabilistic dependence (for deterministic intermediates: functional dependence); arcs into decision nodes are \emph{informational} and imply time precedence --- the source is known when the decision is made~\cite{shachter1986}. Figure~\ref{fig:idlegend} fixes the drawing conventions used for every diagram in this section.
 
 \begin{figure}[H]
 \centering
@@ -20,12 +20,12 @@ An influence diagram is ``\emph{a graphical representation of a model}'' --- ``\
 \draw[idar] (0,-1.1) -- (1.5,-1.1) node[right, font=\scriptsize] {conditional arc: probabilistic or functional dependence (into chance and value nodes)};
 \draw[idinfo] (0,-1.7) -- (1.5,-1.7) node[right, font=\scriptsize] {informational arc: time precedence (into decision nodes only)};
 \end{tikzpicture}
-\caption{Influence-diagram conventions (following Shachter~\cite{shachter1986} as rendered on the course slides): rectangle = decision node, ellipse = chance node, rounded rectangle = value node (at most one per diagram).}
+\caption[Influence-diagram conventions]{Influence-diagram conventions (following Shachter~\cite{shachter1986}): rectangle = decision node, ellipse = chance node, rounded rectangle = value node (a computed quantity or the final result).}
 \label{fig:idlegend}
 \end{figure}
 
 \paragraph{From variable roles to node types.}
-The four roles of the quantitative model map onto the three node types of the graph as Table~\ref{tab:rolemap} shows. One asymmetry deserves emphasis: \emph{parameters} --- uncontrollable variables with fixed values, such as rates, capacities, and management-set costs --- are \emph{not} nodes in the strict formalism; they belong to the functions associated with the nodes, and we declare them in each model's variable table instead of drawing them. Random uncontrollable variables and intermediate variables are both drawn as chance nodes; the distinction between them (a conditional distribution versus a deterministic function of the predecessors) is made in the variable table, not the picture.
+The four roles of the quantitative model map onto the three node types of the graph as Table~\ref{tab:rolemap} shows. One asymmetry deserves emphasis: \emph{parameters} --- uncontrollable variables with fixed values, such as rates, capacities, and management-set costs --- are \emph{not} nodes in the strict formalism; they belong to the functions associated with the nodes, and we declare them in each model's variable table instead of drawing them. Random uncontrollable variables are drawn as chance nodes (ellipses). Intermediate variables computed by a formula from their predecessors, such as $X = \min(D_H, y)$ or $\mathrm{occ}(\mathrm{ADR})$, are not random in themselves; we draw them as value nodes (rounded rectangles) and the arcs into them carry functional dependence.
 
 \begin{table}[H]
 \centering
@@ -33,13 +33,13 @@ The four roles of the quantitative model map onto the three node types of the gr
 \label{tab:rolemap}
 \begin{tabularx}{\textwidth}{@{}l l X@{}}
 \toprule
-\textbf{Role (Ch.~7 / Fig.~4.1)} & \textbf{Node type (Shachter)} & \textbf{Remark} \\
+\textbf{Role} & \textbf{Node type (Shachter)} & \textbf{Remark} \\
 \midrule
 Decision variable & decision node $d \in D$ (rectangle) & the choice available to the decision maker \\
 Uncontrollable, random & chance node $c \in C$ (ellipse) & has a conditional distribution given its predecessors \\
 Uncontrollable, parameter & --- (not a node) & fixed value; part of the node functions; declared in the variable tables \\
-Intermediate variable & chance node $c \in C$ (ellipse) & deterministic function of its predecessors \\
-Result variable & value node $v \in V$ (rounded rectangle) & at most one per diagram \\
+Intermediate variable & value node $v \in V$ (rounded rectangle) & a formula of its predecessors; arcs into it are functional \\
+Result variable & value node $v \in V$ (rounded rectangle) & the final result of the model \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -51,7 +51,7 @@ Each model is classified on three axes~\cite{turban2011}. A \emph{static} model 
 Turban et al.\ divide the model base into strategic, tactical, operational, and analytical models: strategic models ``\emph{support top managers' strategic planning responsibilities}''; tactical models are ``\emph{used mainly by middle managers to assist in allocating and controlling the organization's resources}'', with time horizons ``\emph{from 1 month to less than 2 years}'' and mostly internal data; operational models ``\emph{support the day-to-day working activities}'' with a daily-to-monthly horizon; and analytical models --- statistical, management science, data mining, financial --- ``\emph{perform analysis on data}''~\cite{turban2011}. All five of our models are \emph{tactical}: they set policies and limits over a booking horizon, executed by the operational layer, per Anthony's taxonomy. They are also \emph{analytical} --- statistical in M1's case, management science in M2--M4's.
 
 \paragraph{The seven model groups.}
-The book's taxonomy of quantitative models (Table~4.1) places each of ours in a group: M1 is a \emph{predictive model} (forecasting); M2 and M4 are \emph{optimisation via analytic formula} (closed-form critical ratios); M3 is \emph{optimisation via algorithm} (linear programming); M4's Monte Carlo verification is a \emph{simulation}; and M5 is analysis ``\emph{using a formula}'', the financial-modelling group. Table~\ref{tab:modelcatalog} summarises the catalog.
+The book's taxonomy of quantitative models (Table~4.1) places each of ours in a group: M1 is a \emph{predictive model} (forecasting); M2 and M4 are \emph{optimisation via analytic formula} (closed-form critical ratios); M3 is \emph{optimisation via algorithm} (mixed-integer programming); M4's Monte Carlo verification is a \emph{simulation}; and M5 is analysis ``\emph{using a formula}'', the financial-modelling group. Table~\ref{tab:modelcatalog} summarises the catalog.
 
 \begin{table}[H]
 \centering
@@ -62,10 +62,10 @@ The book's taxonomy of quantitative models (Table~4.1) places each of ours in a 
 \textbf{Model} & \textbf{Answers the question} & \textbf{Class} & \textbf{Certainty} & \textbf{Level} \\
 \midrule
 M1 Forecasting & How many rooms will we sell each night of the coming weeks? & Dynamic & Risk & Tactical \\
-M2 Littlewood & This group wants rooms at a discount --- accept or reject? & Static & Risk & Tactical \\
-M3 Allocation LP & Several groups compete for one week --- which to accept, and what is a room-night worth? & Static & Certainty & Tactical \\
-M4 Overbooking & Given cancellations, how many bookings should we accept for a night? & Static & Risk & Tactical \\
-M5 Pricing & What rate do we need to reach the RevPAR target? & Static & Uncertainty & Tactical \\
+M2 Group quote & A group asks for rooms --- what is the lowest rate worth quoting, and how many rooms can we give? & Static & Risk & Tactical \\
+M3 Week allocation & Several groups want the same week --- which come first, and what would the others need to pay? & Static & Risk & Tactical \\
+M4 Booking limit & Some guests cancel or do not come --- how many bookings should we take each night of a month? & Static & Risk & Tactical \\
+M5 Rate for a month & What average rate reaches a revenue-per-room goal for a coming month? & Static & Uncertainty & Tactical \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -95,8 +95,8 @@ The same series is also forecast by seasonal-naive baselines (repeat last week; 
 \midrule
 Decision & --- (a predictive model informs decisions; it makes none) & --- \\
 Uncontrollable (random) & $y_t$: realised nightly rooms sold, $t = 1,\ldots,T$ & chance \\
-Uncontrollable (parameter) & $\alpha, \beta, \gamma \in (0,1)$: smoothing constants (estimated in the fitting step); $s = 7$: period length of the weekly cycle & --- (functions) \\
-Intermediate & $L_t$ level, $b_t$ trend, $S_t$ periodic index \eqref{eq:m1level}--\eqref{eq:m1periodic} & chance \\
+Uncontrollable (parameter) & $\alpha, \beta, \gamma \in (0,1)$: smoothing constants (estimated in the fitting step); $s = 7$: period length of the weekly cycle; $h$: forecast horizon (set on the Forecast screen; the method is the backtest winner) & --- (functions) \\
+Intermediate & $L_t$ level, $b_t$ trend, $S_t$ periodic index \eqref{eq:m1level}--\eqref{eq:m1periodic} & value \\
 Result & $\hat{y}_{T+h}$ forecast per future date \eqref{eq:m1forecast}; backtest errors (MAE, RMSE, WAPE) & value \\
 \bottomrule
 \end{tabularx}
@@ -106,9 +106,9 @@ Result & $\hat{y}_{T+h}$ forecast per future date \eqref{eq:m1forecast}; backtes
 \centering
 \begin{tikzpicture}
 \node[idchance] (y) at (0,0) {realised demand\\ $y_1, \ldots, y_T$};
-\node[idchance] (L) at (3.0,1.05) {level $L_T$};
-\node[idchance] (b) at (3.0,0) {trend $b_T$};
-\node[idchance] (S) at (3.0,-1.05) {periodic indices\\ $S_{T-s+1},\ldots,S_T$};
+\node[idval] (L) at (3.0,1.05) {level $L_T$};
+\node[idval] (b) at (3.0,0) {trend $b_T$};
+\node[idval] (S) at (3.0,-1.05) {periodic indices\\ $S_{T-s+1},\ldots,S_T$};
 \node[idval] (f) at (6.1,0) {forecast\\ $\hat{y}_{T+h}$};
 \draw[idar] (y) -- (L);
 \draw[idar] (y) -- (b);
@@ -118,22 +118,24 @@ Result & $\hat{y}_{T+h}$ forecast per future date \eqref{eq:m1forecast}; backtes
 \draw[idar] (b) -- (f);
 \draw[idar] (S) -- (f);
 \end{tikzpicture}
-\caption{M1 influence diagram. There is no decision node --- a forecasting model informs decisions, it makes none. The realised series conditions the three state components \eqref{eq:m1level}--\eqref{eq:m1periodic}, which combine into the forecast \eqref{eq:m1forecast}; in the chaining of Figure~\ref{fig:chaining}, $\hat{y}_{T+h}$ reaches the decision nodes of M2 and M3 as \emph{informational} arcs.}
+\caption[M1 influence diagram]{M1 influence diagram. There is no decision node --- a forecasting model informs decisions, it makes none. The realised series conditions the three state components \eqref{eq:m1level}--\eqref{eq:m1periodic}, which combine into the forecast \eqref{eq:m1forecast}; in the chaining of Figure~\ref{fig:chaining}, $\hat{y}_{T+h}$ reaches the decision nodes of M2 and M3 as \emph{informational} arcs.}
 \label{fig:id-m1}
 \end{figure}
 
-\paragraph{M2 --- Littlewood group decision (static, risk; optimisation via analytic formula).}
-\emph{Business question:} a group offers to book $G$ rooms for $n$ nights at a discounted rate $p_L$ --- accept or reject? \emph{Input:} the group request (rooms, nights, rate); the mean kept \emph{non-group} ADR $p_H$ for the arrival month (booking-nights whose market segment is not Groups); the month-of-year forecast of non-group demand for the requested nights (mean $\mu$ and standard deviation $\sigma$, from M1); capacity $C$. \emph{Computation:} the classical two-class rule computes the protection level --- the number of rooms reserved for non-group demand --- from
+\paragraph{M2 --- group quote (static, risk; optimisation via analytic formula).}
+\emph{Business question:} a group asks for $G$ rooms for $n$ nights --- what is the lowest rate worth quoting, and, at the rate the group offers, how many rooms are worth giving? M2 does not accept or reject: the rate is negotiated by people, and the model supplies the numbers to negotiate with. \emph{Input:} the request (arrival date, $G$, $n$, optionally the offered rate $p_L$, the group's extra spend per room-night $s$ and the cost of servicing a room-night $c$, both zero unless entered); for every night $d$ of the stay the individual (non-group) demand $D_d \sim N(\mu_d, \sigma^2)$, where $\mu_d$ is the property's winning M1 forecast for that night scaled by the month's non-group share and $\sigma$ is that method's pooled backtest error; the mean rate $p_d$ individual guests paid in night $d$'s month; capacity $C$; and the \emph{group pickup share} $a_h$ --- the share of group bookings still on the books $h$ days before arrival that finally arrived, measured at the property (H1: 80.0\% at 37 days, from 3{,}221 group bookings). \emph{Computation:} the group is expected to use $u = G\,a_h$ rooms; rooms it gives back are resold to individual guests. For every night the individual rooms the block would displace are
 \begin{equation}
-P(D_H > y^{*}) = \frac{p_L}{p_H},
-\label{eq:m2rule}
+\ell_d = \mathrm{E}[\min(D_d, C)] - \mathrm{E}[\min(D_d, C-u)],
+\qquad
+\mathrm{E}[\min(D,x)] = \mu - \sigma\bigl[\phi(z) - z\,(1-\Phi(z))\bigr],\; z = \tfrac{x-\mu}{\sigma},
+\label{eq:m2lost}
 \end{equation}
-where $D_H \sim N(\mu, \sigma^2)$ is the non-group demand for the arrival month, so $y^{*} = \mu + \sigma\,\Phi^{-1}(1 - p_L/p_H)$. For a fixed-size, take-it-or-leave-it group, however, the operating rule is the \emph{exact expected-revenue comparison}: the expected revenue of accepting (group revenue plus the expected non-group revenue on the remaining rooms, $p_H \cdot \mathrm{E}[\min(D_H, C-G)]$, evaluated through the normal-loss function) minus the expected revenue of rejecting, over the $n$ nights of the stay,
+the second identity being the normal-loss function. The money those guests would have paid is $p_d\,\ell_d$, and the \emph{lowest rate worth quoting} is
 \begin{equation}
-\Delta = n \cdot \bigl[\,p_L\,G + p_H\,\mathrm{E}[\min(D_H, C-G)] - p_H\,\mathrm{E}[\min(D_H, C)]\,\bigr],
-\label{eq:m2delta}
+r_{\min} = \max\!\Bigl(0,\; \frac{\sum_{d} p_d\,\ell_d}{u\,n} + c - s\Bigr).
+\label{eq:m2floor}
 \end{equation}
-and the group is accepted iff $\Delta \ge 0$. The protection level $y^{*}$ prices the \emph{marginal} room while $\Delta$ prices the block as a whole, so the two can disagree for large blocks --- with a fixed group the block criterion decides, and $y^{*}$ is retained as class-level context (the threshold a marginal, room-by-room sale would use). \emph{Output:} the accept/reject recommendation, the expected-revenue difference, and the breakeven group rate $p_L^{*}$ (the rate at which $\Delta = 0$, consistent with the verdict). The protection level $y^{*}$ is Littlewood's original closed-form rule~\cite{littlewood2005}; the block comparison $\Delta$ is our exact expected-revenue extension for a take-it-or-leave-it offer, evaluated with the standard normal-loss identity. The two-class assumption behind both --- discounted demand arrives before full-fare demand --- is consistent with the data but not proved by it: in H1 the median group lead time is 162 days against 12 for Direct bookings, while among H2's kept bookings the Groups median (79 days) is below Offline TA/TO (86 days). Median lead time is a proxy for arrival order, not proof that discounted demand always arrives first. The expected-revenue comparison treats an accepted block as committed revenue; that assumption is optimistic in this extract, where group room-nights have the lowest kept share of any segment (56.4\% at H1 and 32.2\% at H2, against 83--85\% for Offline TA/TO and Direct at H1), although group cancellations arrive early --- a median of 62 days before arrival at H1 and 95 at H2, so the released rooms return to inventory. Contract deposits and attrition clauses are not in the extract; a keep-probability- or deposit-adjusted expected-revenue rule is a documented extension (Section~6), not a property the data supports as stated. Contemporary guidance frames the same decision as dynamic group pricing~\cite{amadeus2023}.
+Each night also has its own floor $r_d = p_d\,\ell_d/u + c - s$; the night with the highest $r_d$ is the \emph{decisive night}, the one that sets the quote and the first candidate for moving the dates. At an offered rate $p_L$, the rooms worth giving are the largest $g \le G$ with $\sum_d \bigl[(p_L + s - c)\,g\,a_h - p_d\,(\mathrm{E}[\min(D_d,C)] - \mathrm{E}[\min(D_d,C-g\,a_h)])\bigr] \ge 0$. A stay on which the block displaces less than one individual room per night is a \emph{quiet stay}: the screen then opens the negotiation at the rate individual guests pay and states that any rate above the servicing cost adds revenue. \emph{Output:} the lowest rate, the largest discount from the individual rate, the decisive night, and the rooms worth giving at the offered rate. Pricing a group by the individual business it displaces, night by night, is the displacement analysis of hotel practice~\cite{morse2016}; the group-discount problem itself is framed in~\cite{schwartz2003}. Littlewood's two-class protection level~\cite{littlewood2005} is the marginal, room-by-room version of the same comparison and is kept in the result for analysts. The individual rate $p_d$ is the month's realised rate, not a published best available rate, which the source does not contain~\cite{oracle2021bar}. The pickup share answers a property of this extract: group room-nights have the lowest kept share of any segment (56.4\% at H1, 32.2\% at H2), so a block cannot be treated as committed revenue; group cancellations arrive early (a median of 62 days before arrival at H1, 95 at H2), which is why the share is measured at the quote's own lead time.
 
 \begin{table}[H]
 \centering
@@ -143,65 +145,67 @@ and the group is accepted iff $\Delta \ge 0$. The protection level $y^{*}$ price
 \toprule
 \textbf{Role} & \textbf{Symbol and definition} & \textbf{Node} \\
 \midrule
-Decision & accept/reject the fixed-size group via the expected-revenue comparison $\Delta \ge 0$ \eqref{eq:m2delta} ($y^{*}$ retained as class-level context) & decision \\
-Uncontrollable (random) & $D_H \sim N(\mu, \sigma^2)$: non-group demand for the arrival month; $\hat{y}$: M1's month-of-year forecast (the source of $\mu$, $\sigma$), observed before the decision & chance \\
-Uncontrollable (parameter) & $p_L, p_H$: group rate and mean kept non-group ADR ($p_H$ is the arrival month's non-group rate); $C$: capacity; $G, n$: group size and nights (the offer) & --- (functions) \\
-Intermediate & $X = \min(D_H, y)$: non-group rooms sold; $\mathrm{E}[X]$ via the normal-loss function & chance \\
-Result & $\Delta$: expected-revenue difference (accept vs.\ reject); accept/reject; breakeven group rate & value \\
+Decision & the rate to quote and the rooms to give $g \le G$ (negotiated; M2 supplies $r_{\min}$ and the largest worthwhile $g$) & decision \\
+Uncontrollable (random) & $D_d \sim N(\mu_d, \sigma^2)$: individual demand on night $d$; $\hat{y}_d$: M1's forecast for that night, observed before the quote & chance \\
+Uncontrollable (parameter) & $p_d$: month's mean individual rate; $C$: capacity; $a_h$: group pickup share at lead time $h$; $G, n, p_L$: the request; $s, c$: extra spend and servicing cost & --- (functions) \\
+Intermediate & $u = G\,a_h$: rooms the group uses; $\ell_d$: displaced individual rooms \eqref{eq:m2lost}; $r_d$: the night's own floor & value \\
+Result & $r_{\min}$ \eqref{eq:m2floor}; largest discount; decisive night; rooms worth giving at $p_L$ & value \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\paragraph{Two documented design choices in the demand inputs.}
-First, M2 and M3 always fit Holt--Winters for their level/trend inputs, regardless of which method M1's \texttt{auto} mode selects. At H2 the auto winner is the repeat-last-week baseline, but the downstream models still use the Holt--Winters fit and its pooled error: the smooth level/trend representation and its error distribution are what M2's normal demand model needs, while the auto winner governs the forecast screen. Second, $\sigma$ is the hotel-level Holt--Winters pooled error used \emph{unscaled} --- it is not multiplied by the non-group booking share --- a deliberately conservative choice that widens the demand distribution; only $\mu$ is scaled by the non-group booking share. That share counts \emph{bookings} (each kept booking once), while $p_H$ averages \emph{booking-nights} --- the two units are deliberately distinct.
+\paragraph{One forecast for every screen.}
+The forecasting method is chosen per property by the rolling backtest (Section~\ref{sec:modelperf}): Holt--Winters at H1, ``repeat last week'' at H2. The same method, with its own pooled error as $\sigma$, feeds the Forecast screen, M2 and M3, so the three never disagree; a consistency test checks it (Section~\ref{sec:usereval}). Two units are deliberately distinct: $\mu_d$ is scaled by the month's non-group share of kept \emph{bookings}, while $p_d$ averages \emph{booking-nights}. $\sigma$ is not scaled by the share, a conservative choice that widens the demand distribution.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\node[idchance] (fc) at (0,1.15) {forecast $\hat{y}$\\ (from M1)};
-\node[iddec] (y) at (0,0) {accept / reject\\ the group};
-\node[idchance] (d) at (0,-1.15) {non-group demand\\ $D_H \sim N(\mu,\sigma^2)$};
-\node[idchance] (x) at (3.5,0) {non-group sales\\ $X=\min(D_H,y)$};
-\node[idval] (v) at (6.7,0) {expected revenue\\ difference $\Delta$};
-\draw[idinfo] (fc) -- (y);
-\draw[idar] (fc) -- (d);
-\draw[idar] (y) -- (x);
-\draw[idar] (d) -- (x);
-\draw[idar] (x) -- (v);
-\draw[idar] (y) to[bend left=16] (v);
+\node[idchance] (fc) at (0,1.15) {forecast $\hat{y}_d$\\ (from M1)};
+\node[iddec] (q) at (0,-0.1) {rate to quote,\\ rooms to give};
+\node[idchance] (d) at (0,-1.35) {individual demand\\ $D_d \sim N(\mu_d,\sigma^2)$};
+\node[idval] (l) at (3.6,-0.1) {displaced rooms\\ $\ell_d$ per night};
+\node[idval] (v) at (7.0,-0.1) {lowest rate $r_{\min}$,\\ rooms worth giving};
+\draw[idinfo] (fc) -- (q);
+\draw[idar] (fc.west) to[bend right=60] (d.west);
+\draw[idar] (q) -- (l);
+\draw[idar] (d) -- (l);
+\draw[idar] (l) -- (v);
+\draw[idar] (q) to[bend left=18] (v);
 \end{tikzpicture}
-\caption{M2 influence diagram. The forecast enters twice, with exactly the two arc semantics Shachter distinguishes: \emph{informationally} into the decision (dashed --- its value is known when the accept/reject decision is made) and \emph{conditionally} into the demand distribution (solid --- $D_H$ is parameterised by it). Parameters ($p_L, p_H, C, G, n$) belong to the node functions and are declared in Table~\ref{tab:m2vars}.}
+\caption[M2 influence diagram]{M2 influence diagram. The forecast enters informationally into the quote (dashed: it is known when the rate is set) and conditionally into each night's demand (solid). The displaced rooms are computed per night by \eqref{eq:m2lost}; parameters ($p_d, C, a_h, G, n, p_L, e, c$) belong to the node functions (Table~\ref{tab:m2vars}).}
 \label{fig:id-m2}
 \end{figure}
 
-\paragraph{M3 --- allocation by linear programming (static, certainty; optimisation via algorithm).}
-\emph{Business question:} several group requests compete for capacity across a week of multiple room types --- which to accept, and what is one more room-night worth? \emph{Input:} capacity per (night, room type) (from the warehouse estimate); the forecasted non-group demand and rates per (night, type) (from M1 and the month-of-year rate card); the set of group offers (rooms, nights, types, rates). Where a room type has no non-group rate in the requested month, the model prices it at that month's average rate. \emph{Computation:} a mixed-integer linear program (continuous allocations, binary acceptances) over decision variables $y_{d,t}$ (rooms sold to non-group guests per night and type) and $z_g \in \{0,1\}$ (accept group $g$):
+\paragraph{M3 --- week allocation (static, risk; optimisation via algorithm).}
+\emph{Business question:} several groups want rooms in the same week and not all of them fit --- which should come first, and what would each of the others need to pay? \emph{Input:} the offers $g$ (arrival, nights $n_g$, rooms $G_g$, room type $t_g$, rate $R_g$); for every night $d$ of the week the same inputs as M2 --- $D_d \sim N(\mu_d, \sigma^2)$, $p_d$ and each group's pickup share $a_g$; capacity $C$; and the per-type capacities $K_t$. \emph{Computation:} one binary variable $z_g$ per group (put it first or not). Group $g$ uses $u_g = G_g\,a_g$ rooms on each of its nights, so the group rooms of night $d$ are $U_d = \sum_{g \ni d} u_g\,z_g$, and the expected individual revenue of the night is $p_d\,f_d(U_d)$ with $f_d(x) = \mathrm{E}[\min(D_d, C-x)]$ --- exactly the quantity M2 uses. The program is
 \begin{equation}
-\max \sum_{d,t} r_{d,t}\, y_{d,t} + \sum_{g} R_g\, z_g
-\quad\text{s.t.}\quad
-y_{d,t} + \sum_{g \ni (d,t)} u_{g}\, z_g \le K_{t}, \quad
-0 \le y_{d,t} \le \hat{D}_{d,t},
+\begin{aligned}
+\max\;& \sum_{g} R_g\,u_g\,n_g\,z_g + \sum_{d} p_d\,T_d \\
+\text{s.t.}\;& T_d \le f_d(x_k) + f_d'(x_k)\,(U_d - x_k) \quad \forall d, k, \qquad U_d \le C \quad \forall d,\\
+& \textstyle\sum_{g:\,t_g = t,\; g \ni d} u_g\,z_g \le K_t \quad \forall d, t, \qquad z_g \in \{0,1\},
+\end{aligned}
 \label{eq:m3lp}
 \end{equation}
-solved with PuLP. \emph{Output:} the optimal revenue, the accepted set of groups, and the dual value of each capacity constraint --- the \emph{bid price}: ``\emph{the sum of the capacity constraint dual variable values across all intended stayover nights}'', with the operating rule that ``\emph{a reservation is accepted only if the revenue to be obtained from the customer exceeds the bid price}''~\cite{pimentel2019}. In the implementation the reported bid price is the \emph{full} dual --- the room-type capacity dual plus the hotel-night capacity dual --- because a room-night consumes both constraints; this is the Talluri--van Ryzin bid price, and using the type dual alone would understate the opportunity cost. Because it takes point forecasts as given, the randomness of demand is handled upstream by M1 and M2 --- hence its certainty classification. Table~\ref{tab:lpcomponents} maps the six LP components of the course onto this program.
+Because $f_d$ is concave, its tangent lines at every whole room $x_k$ bound it from above, so the program stays linear and is exact at whole rooms; the chosen set is then re-valued with $f_d$ itself. It is solved with PuLP and CBC. \emph{Output:} the groups to put first; for every other group the lowest rate at which it would be worth adding, given the groups already chosen,
+$X_g = \sum_{d \in g} p_d\,[f_d(U_d^{-g}) - f_d(U_d^{-g} + u_g)] \,/\, (u_g\,n_g)$ --- a group alone in the week therefore gets exactly M2's lowest rate, which a test checks; and the value of one room on each night, $p_d\,P(D_d > C - U_d)$, the slope of $f_d$ and the bid price of the revenue-management literature, against which ``\emph{a reservation request is accepted only if total room revenue exceeds the bid price}''~\cite{pimentel2019}. Individual demand stays random inside the program and is valued in expectation, so M3 is classed under risk, like M2.
 
 \paragraph{What $K_t$ is, and what it is not.}
-The per-type capacities are observed maxima, not a physical partition of the hotel. On the executed warehouse, the H1 maxima sum to $141+1+14+64+37+12+10+3+0 = 282$ rooms against a hotel capacity of 187 (H2: $217+14+2+63+13+9+4 = 322$ against 226). The type constraints preserve each type's historical peak but do not assert that every type can peak on the same night; the hotel-level constraint $C$ is the physical cap, and the per-type maxima are upper bounds used to keep the LP from assigning a type more rooms than it has ever sold. This is a documented modelling approximation, visible in the catalog's limitations.
+The per-type capacities are observed maxima, not a physical partition of the hotel. On the executed warehouse, the H1 maxima sum to $141+1+14+64+37+12+10+3+0 = 282$ rooms against a hotel capacity of 187 (H2: $217+14+2+63+13+9+4 = 322$ against 226). The type constraints preserve each type's historical peak but do not assert that every type can peak on the same night; the hotel-level constraint $C$ is the physical cap, and the per-type maxima are upper bounds used to keep the program from assigning a type more rooms than it has ever sold. This is a documented modelling approximation, visible in the catalog's limitations.
 
 \begin{table}[H]
 \centering
-\caption{The six LP components (course Ch.~7) mapped to M3.}
+\caption{The six LP components mapped to M3, a mixed-integer program.}
 \label{tab:lpcomponents}
 \begin{tabularx}{\textwidth}{@{}l X@{}}
 \toprule
 \textbf{Component} & \textbf{In M3} \\
 \midrule
-Decision variables & $y_{d,t}$ (non-group rooms per night/type); $z_g$ (accept group $g$) \\
-Objective function & $\max \sum r_{d,t} y_{d,t} + \sum R_g z_g$ (total revenue) \\
-Objective coefficients & non-group rates $r_{d,t}$; group revenues $R_g$ \\
-Constraints & capacity per (night, type); demand upper bounds \\
-Capacities & $K_t$: observed maximum rooms sold per type (an upper bound, not a physical partition); $C$: hotel capacity; $\hat{D}_{d,t}$ demand bounds \\
-Technology coefficients & $u_g$ = room-nights a group consumes on (night, type) \\
+Decision variables & $z_g \in \{0,1\}$ (put group $g$ first); $T_d$ (expected individual rooms on night $d$, an auxiliary variable) \\
+Objective function & $\max \sum_g R_g u_g n_g z_g + \sum_d p_d T_d$ (expected revenue of the week) \\
+Objective coefficients & group revenue $R_g u_g n_g$; individual rate $p_d$ \\
+Constraints & tangent cuts on $T_d$; hotel capacity per night; room-type capacity \\
+Capacities & $C$: hotel capacity; $K_t$: observed maximum rooms sold per type (an upper bound, not a physical partition) \\
+Technology coefficients & $u_g = G_g a_g$: rooms group $g$ uses on each of its nights \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -214,11 +218,11 @@ Technology coefficients & $u_g$ = room-nights a group consumes on (night, type) 
 \toprule
 \textbf{Role} & \textbf{Symbol and definition} & \textbf{Node} \\
 \midrule
-Decision & $y_{d,t} \ge 0$: non-group rooms per (night, type); $z_g \in \{0,1\}$: accept group $g$ & decision \\
-Uncontrollable (random) & $\hat{D}_{d,t}$: M1's forecast, observed before the decisions are made (drawn as the chance node of Fig.~\ref{fig:id-m3}); within the program it is taken as given --- hence the certainty classification & chance \\
-Uncontrollable (parameter) & $K_t$: observed per-type capacity maximum; $C$: hotel capacity; $r_{d,t}$: non-group rates from the month's rate card; $R_g$: group revenue; $u_g$: room-nights used ($\hat{D}_{d,t}$ enters the program as the demand bound) & --- (functions) \\
-Intermediate & $\pi_{d,t}$: shadow prices of the capacity constraints (bid prices) & chance \\
-Result & $Z^{*}$: optimal revenue; the accepted set; the bid prices $\pi_{d,t}$ & value \\
+Decision & $z_g \in \{0,1\}$: put group $g$ first & decision \\
+Uncontrollable (random) & $D_d \sim N(\mu_d, \sigma^2)$: individual demand on night $d$, from M1's forecast & chance \\
+Uncontrollable (parameter) & $C$, $K_t$; $p_d$: month's individual rate; $R_g, G_g, n_g, t_g$: the offers; $a_g$: group pickup share & --- (functions) \\
+Intermediate & $U_d$: group rooms on night $d$; $f_d(U_d)$: expected individual rooms; $p_d P(D_d > C-U_d)$: value of one room & value \\
+Result & $Z^{*}$: expected revenue of the week; the groups put first; $X_g$: lowest worthwhile rate for every other group & value \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -226,16 +230,19 @@ Result & $Z^{*}$: optimal revenue; the accepted set; the bid prices $\pi_{d,t}$ 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\node[idchance] (f) at (0,0) {forecast demand\\ $\hat{D}_{d,t}$ (from M1)};
-\node[iddec] (y) at (3.2,0.95) {non-group allocation\\ $y_{d,t}$};
-\node[iddec] (z) at (3.2,-0.95) {group acceptance\\ $z_g \in \{0,1\}$};
-\node[idval] (Z) at (6.5,0) {optimal revenue $Z^{*}$};
-\draw[idinfo] (f) -- (y);
+\node[idchance] (f) at (0,1.0) {forecast $\hat{y}_d$\\ (from M1)};
+\node[idchance] (D) at (0,-1.0) {individual demand\\ $D_d \sim N(\mu_d,\sigma^2)$};
+\node[iddec] (z) at (3.4,1.0) {groups put first\\ $z_g \in \{0,1\}$};
+\node[idval] (U) at (3.4,-1.0) {group rooms\\ $U_d$ per night};
+\node[idval] (Z) at (7.0,0) {expected revenue $Z^{*}$,\\ rates $X_g$};
 \draw[idinfo] (f) -- (z);
-\draw[idar] (y) -- (Z);
+\draw[idar] (f) -- (D);
+\draw[idar] (z) -- (U);
+\draw[idar] (U) -- (Z);
+\draw[idar] (D) -- (Z);
 \draw[idar] (z) -- (Z);
 \end{tikzpicture}
-\caption{M3 influence diagram. The forecast is \emph{information} for both decisions (dashed): the program is solved after $\hat{D}_{d,t}$ is observed, which is precisely why M3 is classed under certainty --- within the model, nothing is random. The bid prices $\pi_{d,t}$ (dual values) are intermediates computed from the optimal basis and reported as results (Table~\ref{tab:m3vars}); the coefficients $K, r, R, u$ enter the objective and constraint functions.}
+\caption[M3 influence diagram]{M3 influence diagram. The forecast is information for the choice of groups (dashed) and conditions each night's individual demand (solid). Demand remains random inside the model and is valued in expectation through $f_d$, the quantity M2 uses --- hence the risk classification. The coefficients $C, K_t, p_d, R_g, u_g$ belong to the node functions (Table~\ref{tab:m3vars}).}
 \label{fig:id-m3}
 \end{figure}
 
@@ -257,8 +264,8 @@ found by an exact binomial scan and cross-checked by Monte Carlo simulation with
 \midrule
 Decision & $B$: booking limit (equivalently, overbooking level $B - C$) & decision \\
 Uncontrollable (random) & $S \sim \mathrm{Binomial}(B, p)$: arrivals (guests who show up) & chance \\
-Uncontrollable (parameter) & $p$: month-of-year show-up probability at cut-off $h$; $C$: capacity; $r$: room revenue; $c_w$: walk cost (default $1.5\times$ ADR) & --- (functions) \\
-Intermediate & $O = \min(S, C)$: occupied rooms; $W = (S - C)^{+}$: walked guests & chance \\
+Uncontrollable (parameter) & $p$: month-of-year show-up probability at cut-off $h$; $C$: capacity; $r$: room revenue; $c_w$: walk cost (default $1.5\times$ ADR; the multiple and the cut-off $h$ are set on the screen) & --- (functions) \\
+Intermediate & $O = \min(S, C)$: occupied rooms; $W = (S - C)^{+}$: walked guests & value \\
 Result & $\pi(B)$: expected profit; $B^{*}$; $P(\text{walk} \geq 1)$; $\mathrm{E}[\text{walks}]$ & value \\
 \bottomrule
 \end{tabularx}
@@ -269,8 +276,8 @@ Result & $\pi(B)$: expected profit; $B^{*}$; $P(\text{walk} \geq 1)$; $\mathrm{E
 \begin{tikzpicture}
 \node[iddec] (B) at (0,0) {booking limit $B$};
 \node[idchance] (S) at (2.9,0) {arrivals\\ $S \sim \mathrm{Bin}(B,p)$};
-\node[idchance] (O) at (5.9,1.0) {occupied\\ $O = \min(S,C)$};
-\node[idchance] (W) at (5.9,-1.0) {walked guests\\ $W = (S-C)^{+}$};
+\node[idval] (O) at (5.9,1.0) {occupied\\ $O = \min(S,C)$};
+\node[idval] (W) at (5.9,-1.0) {walked guests\\ $W = (S-C)^{+}$};
 \node[idval] (pi) at (8.9,0) {expected profit\\ $\pi(B) = r\,\mathrm{E}[O] - c_w\,\mathrm{E}[W]$};
 \draw[idar] (B) -- (S);
 \draw[idar] (S) -- (O);
@@ -278,12 +285,12 @@ Result & $\pi(B)$: expected profit; $B^{*}$; $P(\text{walk} \geq 1)$; $\mathrm{E
 \draw[idar] (O) -- (pi);
 \draw[idar] (W) -- (pi);
 \end{tikzpicture}
-\caption{M4 influence diagram. All inputs apart from $B$ are parameters known at decision time (Table~\ref{tab:m4vars}), so there is no informational arc; instead the decision \emph{conditions the distribution itself}: $S \sim \mathrm{Binomial}(B, p)$ depends on how many bookings were accepted. The newsvendor structure is visible in the graph: one decision, one random quantity, two consequences (occupied, walked), one value.}
+\caption[M4 influence diagram]{M4 influence diagram. All inputs apart from $B$ are parameters known at decision time (Table~\ref{tab:m4vars}), so there is no informational arc; instead the decision \emph{conditions the distribution itself}: $S \sim \mathrm{Binomial}(B, p)$ depends on how many bookings were accepted. The newsvendor structure is visible in the graph: one decision, one random quantity, two consequences (occupied, walked), one value.}
 \label{fig:id-m4}
 \end{figure}
 
-\paragraph{M5 --- pricing by goal seeking (static, uncertainty; what-if and sensitivity by formula).}
-\emph{Business question:} what nightly ADR is needed to reach a target RevPAR in a given month of year? \emph{Input:} the baseline occupancy and ADR of the month (from the warehouse: month-of-year averages over realised stays); the price elasticity $e$; the target RevPAR. \emph{Computation:} the constant-elasticity demand response $\text{occ}(\text{ADR}) = \text{occ}_0 \cdot (\text{ADR}/\text{ADR}_0)^{e}$ induces $\text{RevPAR}(\text{ADR}) = \text{ADR} \cdot \text{occ}(\text{ADR})$; a root-finding solver (Brent's method) inverts this curve to find the minimum ADR that achieves the target --- well posed for $-1 < e < 0$, the range in which a rate increase still raises RevPAR. \emph{Output:} the required ADR, the occupancy at that point, and one-way sensitivity curves showing how the answer moves as each parameter varies over a fixed band. Its certainty class is \emph{uncertainty} in a precise sense: the dataset contains no independent price variation, so the elasticity cannot be estimated and must be set by the user as an explicit, visible assumption. The model therefore implements the goal-seeking mode directly --- ``\emph{calculates the values of the inputs necessary to achieve a desired level of an output (goal)}''~\cite{turban2011} --- and the one-way sensitivity curves implement sensitivity analysis, which ``\emph{attempts to assess the impact of a change in the input data or parameters on the proposed solution}''.
+\paragraph{M5 --- rate for a month by goal seeking (static, uncertainty; what-if and sensitivity by formula).}
+\emph{Business question:} what average rate reaches a revenue-per-room goal in a coming month? \emph{Input:} the month's occupancy and average rate in the most recent year (from the warehouse); the goal, as a rise on that year's revenue per available room; and the guests' price reaction, asked as one of three levels --- a little, as usual, a lot --- which set the price elasticity $e$ to $-0.3$, $-0.5$ or $-0.8$. \emph{Computation:} the constant-elasticity demand response $\text{occ}(\text{ADR}) = \min\bigl(1, \text{occ}_0 \cdot (\text{ADR}/\text{ADR}_0)^{e}\bigr)$ induces $\text{RevPAR}(\text{ADR}) = \text{ADR} \cdot \text{occ}(\text{ADR})$; a root-finding solver (Brent's method) inverts this curve to find the minimum rate that achieves the goal --- well posed for $-1 < e < 0$, the range in which a rate increase still raises revenue per room. \emph{Output:} the rate needed and the occupancy at that rate, for the chosen reaction and for the other two; the highest average rate the month has ever reached and the largest yearly rise seen, so the answer can be judged against what the hotel has done; and, when the goal cannot be reached by raising the rate, a reason in plain words. Its certainty class is \emph{uncertainty} in a precise sense: the dataset contains no independent price variation, so the elasticity cannot be estimated and must be chosen by the user as an explicit, visible assumption. The model implements the goal-seeking mode directly --- ``\emph{calculates the values of the inputs necessary to achieve a desired level of an output (goal)}''~\cite{turban2011} --- and showing the answer under all three reactions side by side implements sensitivity analysis, which ``\emph{attempts to assess the impact of a change in the input data or parameters on the proposed solution}''.
 
 \begin{table}[H]
 \centering
@@ -294,10 +301,10 @@ Result & $\pi(B)$: expected profit; $B^{*}$; $P(\text{walk} \geq 1)$; $\mathrm{E
 \textbf{Role} & \textbf{Symbol and definition} & \textbf{Node} \\
 \midrule
 Decision & $\mathrm{ADR}$: nightly average daily rate & decision \\
-Uncontrollable (random) & $e$: price elasticity of demand (value genuinely unknown --- no price variation in the data) & chance \\
-Uncontrollable (parameter) & $\mathrm{occ}_0, \mathrm{ADR}_0$: month-of-year baselines (from the warehouse); target RevPAR & --- (functions) \\
-Intermediate & $\mathrm{occ}(\mathrm{ADR}) = \mathrm{occ}_0 (\mathrm{ADR}/\mathrm{ADR}_0)^{e}$: demand response & chance \\
-Result & achieved $\mathrm{RevPAR}(\mathrm{ADR}) = \mathrm{ADR} \cdot \mathrm{occ}(\mathrm{ADR})$; the required ADR (goal seeking); one-way sensitivity curves & value \\
+Uncontrollable (random) & $e$: price elasticity of demand (value genuinely unknown --- no price variation in the data; the user picks one of three reactions and the other two are shown beside it) & chance \\
+Uncontrollable (parameter) & $\mathrm{occ}_0, \mathrm{ADR}_0$: month-of-year baselines (from the warehouse); target RevPAR (typed in as a rise on last year; goal seeking fixes this value and solves for the decision) & --- (functions) \\
+Intermediate & $\mathrm{occ}(\mathrm{ADR}) = \mathrm{occ}_0 (\mathrm{ADR}/\mathrm{ADR}_0)^{e}$: demand response & value \\
+Result & achieved $\mathrm{RevPAR}(\mathrm{ADR}) = \mathrm{ADR} \cdot \mathrm{occ}(\mathrm{ADR})$; the required ADR (goal seeking) under each of the three reactions; the month's record rate for comparison & value \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -307,60 +314,31 @@ Result & achieved $\mathrm{RevPAR}(\mathrm{ADR}) = \mathrm{ADR} \cdot \mathrm{oc
 \begin{tikzpicture}
 \node[iddec] (a) at (0,0) {nightly rate $\mathrm{ADR}$};
 \node[idchance] (e) at (3.0,1.05) {elasticity $e$\\ (uncertain)};
-\node[idchance] (o) at (3.0,-1.05) {demand response\\ $\mathrm{occ}(\mathrm{ADR})$};
+\node[idval] (o) at (3.0,-1.05) {demand response\\ $\mathrm{occ}(\mathrm{ADR})$};
 \node[idval] (v) at (6.1,0) {achieved RevPAR\\ $= \mathrm{ADR} \cdot \mathrm{occ}(\mathrm{ADR})$};
 \draw[idar] (e) -- (o);
 \draw[idar] (a) -- (o);
 \draw[idar] (o) -- (v);
 \draw[idar] (a) to[bend left=16] (v);
 \end{tikzpicture}
-\caption{M5 influence diagram. The elasticity $e$ is a chance node --- its value is genuinely unknown, which is precisely why M5 is classed under uncertainty rather than risk. Goal seeking inverts the value function: find the $\mathrm{ADR}$ with $\mathrm{RevPAR}(\mathrm{ADR}) = \text{target}$; the one-way sensitivity varies $e$, $\mathrm{occ}_0$, $\mathrm{ADR}_0$, and the target by $\pm 20\%$.}
+\caption[M5 influence diagram]{M5 influence diagram. The elasticity $e$ is a chance node --- its value is genuinely unknown, which is precisely why M5 is classed under uncertainty rather than risk. Goal seeking inverts the value function: find the $\mathrm{ADR}$ with $\mathrm{RevPAR}(\mathrm{ADR}) = \text{target}$; the three price reactions are the sensitivity shown to the user.}
 \label{fig:id-m5}
 \end{figure}
 
 \subsubsection{Model chaining and the analysis modes}
 
 \paragraph{Chaining.}
-The models compose exactly as the theory describes model integration --- ``\emph{directing the output of one model, say forecasting, to be processed by another one, say a linear programming planning model}''~\cite{turban2011} --- and the book's compact statement of the same pattern: ``\emph{often, the results of one type of model component (e.g., forecasting) are used as input to another (e.g., production scheduling)}'' (p.~98)~\cite{turban2011}. The hotel domain has its own documented instance: at Harrah's Cherokee Casino and Hotel, ``\emph{the forecasts are used by overbooking and optimization models for inventory-control recommendations}'' (App.~Case~4.2, p.~143)~\cite{turban2011} --- a forecast feeding overbooking and optimisation models, which is precisely the M1$\to$M3/M4 structure of Figure~\ref{fig:chaining}. The classic scale demonstration is P\&G's supply-chain DSS, whose six models --- among them a demand-forecasting model, a distribution-center location model, and a transportation linear program ``\emph{fed to it from the previous model}'' (pp.~139--140) --- were ``\emph{integrated by the DSS}'' (p.~143)~\cite{turban2011}. This is also why a DSS needs several models rather than one --- ``\emph{A DSS can include several models (sometimes dozens), each of which represents a different part of the decision-making problem}''~\cite{turban2011}: M1 answers what will happen, M2--M4 what to do with capacity, M5 what rate to set.
+The models compose exactly as the theory describes model integration --- ``\emph{directing the output of one model, say forecasting, to be processed by another one, say a linear programming planning model}''~\cite{turban2011} --- and the book's compact statement of the same pattern: ``\emph{often, the results of one type of model component (e.g., forecasting) are used as input to another (e.g., production scheduling)}'' \cite[p.~98]{turban2011}. The hotel domain has its own documented instance: at Harrah's Cherokee Casino and Hotel, ``\emph{the forecasts are used by overbooking and optimization models for inventory-control recommendations}'' \cite[App.~Case~4.2, p.~143]{turban2011} --- a forecast feeding overbooking and optimisation models, which is precisely the M1$\to$M3/M4 structure of Figure~\ref{fig:chaining}. The classic scale demonstration is P\&G's supply-chain DSS, whose six models --- among them a demand-forecasting model, a distribution-center location model, and a transportation linear program ``\emph{fed to it from the previous model}'' \cite[pp.~139--140]{turban2011} --- were ``\emph{integrated by the DSS}'' \cite[p.~143]{turban2011}. This is also why a DSS needs several models rather than one --- ``\emph{A DSS can include several models (sometimes dozens), each of which represents a different part of the decision-making problem}''~\cite{turban2011}: M1 answers what will happen, M2--M4 what to do with capacity, M5 what rate to set.
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\scriptsize,
-  mnode/.style={rectangle, draw=teal!70!black, thick, fill=teal!8, rounded corners=2pt, align=center, minimum height=0.95cm, inner sep=4pt},
-  dwnode/.style={rectangle, draw=blue!70!black, thick, fill=blue!10, rounded corners=2pt, align=center, minimum height=0.8cm, inner sep=5pt},
-  uinode/.style={rectangle, draw=black!60, thick, fill=black!4, rounded corners=2pt, align=center, minimum height=1.1cm, inner sep=5pt},
-  fl/.style={-{Stealth[length=2.5mm]}, thick},
-  dfl/.style={-{Stealth[length=2.5mm]}, thick, dashed},
-  flb/.style={font=\tiny, inner sep=1.5pt, fill=white}]
-\node[dwnode, minimum width=11.4cm] (dw) at (5,2.3) {Data warehouse --- star schema of Section~3.2};
-\node[mnode] (m1) at (0,0) {M1 Forecast\\ $\hat{y}_{T+h}$ per night};
-\node[mnode] (m2) at (3.6,0) {M2 Littlewood\\ accept / reject one group};
-\node[mnode] (m5) at (7.2,0) {M5 Pricing\\ required ADR};
-\node[mnode] (m3) at (1.8,-2.2) {M3 Allocation LP\\ accepted set, bid prices};
-\node[mnode] (m4) at (5.4,-2.2) {M4 Overbooking\\ booking limit $B^{*}$};
-\node[uinode] (ui) at (10.2,-1.1) {Revenue manager\\ (web UI)};
-\draw[fl] (dw.south -| m1) -- node[flb, right=1pt] {rooms-sold series; calendar} (m1);
-\draw[fl] (dw.south -| m2) -- node[flb, right=1pt] {rate card; capacity $C$} (m2);
-\draw[fl] (dw.south -| m5) -- node[flb, right=1pt] {monthly $\mathrm{occ}_0$, $\mathrm{ADR}_0$} (m5);
-\draw[fl] (dw.south -| m3) -- node[flb, right=1pt, pos=0.8] {$K_{d,t}$; rates $r_{d,t}$} (m3);
-\draw[fl] (dw.south -| m4) -- node[flb, right=1pt, pos=0.8] {$\hat{p}$ at cut-off $h$; $C$} (m4);
-\draw[fl] (m1) -- node[flb, above] {$\mu, \sigma$} (m2);
-\draw[fl] (m1) -- node[flb, below left] {$\hat{D}_{d,t}$} (m3);
-\draw[dfl] (m3) -- node[flb, above] {protects} (m4);
-\draw[fl] (m2.south east) -- node[flb, below] {accept/reject; $\Delta$} (ui.west);
-\draw[fl] (m5.east) -- node[flb, above right=1pt] {required ADR} (ui.north west);
-\draw[fl] (m4.east) -- node[flb, below] {$B^{*}$; walk risks} (ui.south west);
-\draw[fl] (m3.south) to[out=-60,in=200] node[flb, below] {bid prices $\pi_{d,t}$} (ui.south);
-\end{tikzpicture}%
-}
-\caption{Model chaining. Solid arrows are implemented data flows: M1's forecasts parameterise M2's demand distribution ($\mu, \sigma$) and M3's demand bounds ($\hat{D}_{d,t}$) through real function calls, and every model reads its own inputs from the warehouse; recommendations reach the revenue manager through the interface, and group offers and targets enter the same way (not drawn). The dashed M3$\to$M4 edge is a protection rationale rather than a data flow: the booking limit exists so that committed rooms --- including the allocations M3 accepted --- can be honoured despite cancellations; in the implementation, M4 reads capacity and show-up rates directly from the warehouse. In the influence-diagram terms of Figures~\ref{fig:id-m2} and \ref{fig:id-m3}, M1's output reaches the decision nodes of M2 and M3 as \emph{informational} arcs --- its value is known when those decisions are made.}
+\includegraphics[width=\textwidth]{figures/3-solution/model-chaining.pdf}
+\caption[Model chaining]{Model chaining. Arrows are implemented data flows: M1's winning forecast parameterises the per-night demand of M2 and M3 (the mean from the forecast, the spread from its backtest error) through real function calls, and every model reads its own inputs from the warehouse; answers reach the revenue manager, reservations and the front office through their own screens --- including M1's forecast itself, which the Forecast screen and Coming nights display --- and group requests and goals enter the same way (not drawn). M4 is not fed by M3: it reads capacity and show-up rates directly from the warehouse, and its booking limit is what lets committed rooms --- including the groups M3 puts first --- be honoured despite cancellations. In the influence-diagram terms of Figures~\ref{fig:id-m2} and \ref{fig:id-m3}, M1's output reaches the decision nodes of M2 and M3 as \emph{informational} arcs.}
 \label{fig:chaining}
 \end{figure}
 
 \paragraph{The three analysis modes.}
-The interactive layer exposes all three analysis modes the theory defines~\cite{turban2011}: \emph{what-if analysis} (``\emph{what will happen to the solution if an input variable, an assumption, or a parameter value is changed?}'') --- every model parameter is overridable at run time, and the resulting KPIs recompute immediately; \emph{sensitivity analysis} --- M5's one-way sensitivity curves vary each parameter over a $\pm 20\%$ band and plot the resulting answer; and \emph{goal seeking} --- M5 itself. M4's Monte Carlo verification adds \emph{probabilistic simulation} --- ``\emph{a technique for conducting experiments (e.g., what-if analyses) with a computer on a model}''~\cite{turban2011} --- which is descriptive rather than normative: it does not choose $B^{*}$, it validates the choice.
+The interactive layer exposes all three analysis modes the theory defines~\cite{turban2011}, in hotel words rather than by name: \emph{what-if analysis} (``\emph{what will happen to the solution if an input variable, an assumption, or a parameter value is changed?}'') --- every input on a screen (a goal, a group's rate, the cost of moving a guest) can be changed and the answer recomputes; \emph{sensitivity analysis} --- the answer under other assumptions is shown beside the chosen one (M5's three price reactions; M4's Low, Usual and High moving cost, chosen on the screen); and \emph{goal seeking} --- M5 itself, and M2's lowest rate, the group rate at which taking the group breaks even. M4's Monte Carlo verification adds \emph{probabilistic simulation} --- ``\emph{a technique for conducting experiments (e.g., what-if analyses) with a computer on a model}''~\cite{turban2011} --- which is descriptive rather than normative: it does not choose $B^{*}$, it validates the choice.
 
 \paragraph{What we deliberately do not use.}
 Search methods (blind or heuristic) are unnecessary because every model has an analytical solution or a standard solver; multicriteria methods such as AHP are not needed because the goals reduce to one primary metric (RevPAR) plus a constraint; and no model attempts to automate judgment --- the semistructured portion of the decisions stays with the manager, as Section~2.3 argued.
